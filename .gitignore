@@ -1,9 +1,11 @@
 node_modules/
+.next/
 .env
+.env.*
+!.env.example
 public/uploads/*
 !public/uploads/.gitkeep
-public/css/app.css
-public/fonts/
 coverage/
 *.log
 .DS_Store
+src/payload-types.ts
