@@ -1,0 +1,37 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<main id="main-content" class="flex-1 bg-[#FFFFFF] py-8 sm:py-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+    <%- include('../partials/breadcrumbs') %>
+    <h1 class="font-heading font-extrabold text-3xl text-[#101D35]">Latest Verified Credit Card Offers</h1>
+    <p class="text-sm text-[#687386]">Offers are verified against official issuer announcements and automatically marked expired once past their end date.</p>
+
+    <% if (offers.length === 0) { %>
+      <div class="border border-[#E5E8ED] rounded-xl p-10 text-center space-y-2">
+        <p class="text-sm font-semibold text-[#172033]">No active verified offers are currently listed.</p>
+        <p class="text-xs text-[#687386]">Only time-limited offers backed by an official bank source URL and active end date appear here.</p>
+      </div>
+    <% } else { %>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <% offers.forEach(function(offer) { %>
+          <article class="border border-[#E5E8ED] rounded-xl p-5 bg-[#FFFFFF] space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-[#16865B]"><%= offer.bank_name %></span>
+              <span class="text-[#687386]">Valid: <%= offer.starts_at %> to <%= offer.ends_at %></span>
+            </div>
+            <h2 class="font-heading font-bold text-lg text-[#101D35]"><%= offer.title %></h2>
+            <p class="text-xs text-[#172033]"><%= offer.description %></p>
+            <% if (offer.conditions) { %><p class="text-xs text-[#687386]"><strong>Conditions:</strong> <%= offer.conditions %></p><% } %>
+            <div class="pt-2 border-t border-[#E5E8ED] text-xs flex justify-between">
+              <a href="<%= offer.official_source_url %>" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-[#101D35]">Official Source</a>
+              <span class="text-[#687386]">Checked: <%= offer.last_checked_at %></span>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

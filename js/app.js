@@ -1,4 +1,4 @@
-// Verified December 2026 Indian Cashback Credit Card Dataset
+// December 2026 Indian Cashback Credit Card Dataset
     // Site owner: replace each card's affiliateUrl with your Cuelinks / EarnKaro / ClariFi tracking link.
     const CARDS = [
       {
@@ -25,7 +25,7 @@
         exclusions: 'Fuel, utilities, rent, insurance, wallet loads, education, jewellery, railways, EMIs, digital gaming, tolls, and govt payments.',
         affiliateUrl: 'https://www.sbicard.com/en/personal/credit-cards/cashback-sbi-card.html',
         calcYearlyCashback: (s) => {
-          const onlineCb = Math.min(s.online * 0.05, 2000);
+          const onlineCb = Math.min((s.amazon + s.online) * 0.05, 2000);
           const foodCb = Math.min(s.food * 0.05, Math.max(0, 2000 - onlineCb));
           const offlineCb = Math.min(s.upi * 0.00, 2000); // UPI QR excluded unless eligible
           return (onlineCb + foodCb + offlineCb) * 12;
@@ -56,7 +56,7 @@
         affiliateUrl: 'https://www.hdfc.bank.in/credit-cards/swiggy-blck-hdfc-bank-credit-card',
         calcYearlyCashback: (s) => {
           const swiggyCb = Math.min(s.food * 0.10, 1500);
-          const onlineCb = Math.min(s.online * 0.05, 1500);
+          const onlineCb = Math.min((s.amazon + s.online) * 0.05, 1500);
           const otherCb = Math.min(s.bills * 0.01, 1000);
           return (swiggyCb + onlineCb + otherCb) * 12;
         }
@@ -87,7 +87,7 @@
         calcYearlyCashback: (s) => {
           const billsCb = Math.min(s.bills * 0.15, 500); // blended Airtel 25% + Utility 10%
           const foodCb = Math.min(s.food * 0.10, 400); // Zomato ₹200 + Blinkit ₹200
-          const otherCb = s.online * 0.01;
+          const otherCb = (s.amazon + s.online) * 0.01;
           return (billsCb + foodCb + otherCb) * 12;
         }
       },
@@ -114,10 +114,12 @@
         ],
         exclusions: 'Fuel, EMI transactions, and wallet loads; rewards credit to Amazon Pay balance.',
         affiliateUrl: 'https://www.icici.bank.in/personal-banking/cards/credit-card/amazon-pay-credit-card',
-        calcYearlyCashback: (s) => {
-          const onlineCb = s.online * 0.05; // assuming Prime Amazon spend
+        calcYearlyCashback: (s, isPrime) => {
+          const amazonRate = isPrime ? 0.05 : 0.03;
+          const amazonCb = s.amazon * amazonRate;
+          const otherOnlineCb = s.online * 0.01;
           const otherCb = (s.food + s.bills) * 0.01;
-          return (onlineCb + otherCb) * 12;
+          return (amazonCb + otherOnlineCb + otherCb) * 12;
         }
       },
       {
@@ -145,7 +147,7 @@
         affiliateUrl: 'https://www.paisabazaar.com/credit-card/kiwi-credit-card/',
         calcYearlyCashback: (s) => {
           const upiCb = Math.min(s.upi * 0.015, 1000); // conservative 1% limit proxy
-          const onlineCb = s.online * 0.005;
+          const onlineCb = (s.amazon + s.online) * 0.005;
           return (upiCb + onlineCb) * 12;
         }
       }
@@ -213,11 +215,11 @@
     const LEGAL_CONTENT = {
       about: {
         title: 'About cashbackcreditcard.store',
-        body: '<p><strong>cashbackcreditcard.store</strong> is an independent Indian personal finance comparison platform focused exclusively on cashback credit cards.</p><p>Our goal is simple: cut through confusing reward-point math and show you real, verified cashback percentages, monthly caps, exclusions, and annual fee waivers so you pick the right card on your first try.</p>'
+        body: '<p><strong>cashbackcreditcard.store</strong> is an independent Indian personal finance comparison platform focused exclusively on cashback credit cards.</p><p>Our goal is simple: cut through confusing reward-point math and show you clear cashback percentages, monthly caps, exclusions, and annual fee waivers so you pick the right card on your first try.</p>'
       },
       disclosure: {
         title: 'Affiliate Disclosure',
-        body: '<p><strong>Transparency matters to us.</strong> Some of the "Check Eligibility &amp; Apply" links on cashbackcreditcard.store are affiliate links.</p><p>If you click a link and your credit card application is approved by the bank, we may earn a referral commission from the bank or affiliate network at <strong>no extra cost to you</strong>. This helps keep our calculators and 2026 card data updated and free.</p><p>Our rankings are based on verified cashback rates, caps, and fee structures — never on commission alone.</p>'
+        body: '<p><strong>Transparency matters to us.</strong> Some of the "Check Eligibility &amp; Apply" links on cashbackcreditcard.store are affiliate links.</p><p>If you click a link and your credit card application is approved by the bank, we may earn a referral commission from the bank or affiliate network at <strong>no extra cost to you</strong>. This helps keep our calculators and 2026 card data updated and free.</p><p>Our rankings are based on published cashback rates, caps, and fee structures — never on commission alone.</p>'
       },
       privacy: {
         title: 'Privacy Policy',
@@ -234,15 +236,16 @@
       category: 'All',
       sortBy: 'savings',
       ltfOnly: false,
-      spends: { online: 15000, food: 6000, upi: 10000, bills: 3000 },
+      isPrime: true,
+      spends: { amazon: 5000, online: 10000, food: 6000, upi: 10000, bills: 3000 },
       activeCardId: null
     };
 
     const formatINR = (num) => '₹' + Math.round(num).toLocaleString('en-IN');
 
     function evaluateCard(card) {
-      const totalAnnualSpend = (state.spends.online + state.spends.food + state.spends.upi + state.spends.bills) * 12;
-      const grossYearly = card.calcYearlyCashback(state.spends);
+      const totalAnnualSpend = (state.spends.amazon + state.spends.online + state.spends.food + state.spends.upi + state.spends.bills) * 12;
+      const grossYearly = card.calcYearlyCashback(state.spends, state.isPrime);
       const feeWaived = card.isLtf || (card.waiverSpend > 0 && totalAnnualSpend >= card.waiverSpend);
       const effectiveFee = feeWaived ? 0 : card.annualFeeGst;
       const netYearly = Math.max(0, grossYearly - effectiveFee);
@@ -250,12 +253,13 @@
     }
 
     function renderCalculator() {
-      const { online, food, upi, bills } = state.spends;
+      const { amazon, online, food, upi, bills } = state.spends;
+      document.getElementById('valAmazon').textContent = `${formatINR(amazon)} / mo`;
       document.getElementById('valOnline').textContent = `${formatINR(online)} / mo`;
       document.getElementById('valFood').textContent = `${formatINR(food)} / mo`;
       document.getElementById('valUpi').textContent = `${formatINR(upi)} / mo`;
       document.getElementById('valBills').textContent = `${formatINR(bills)} / mo`;
-      document.getElementById('calcTotalSpend').textContent = `Total: ${formatINR(online + food + upi + bills)}/mo`;
+      document.getElementById('calcTotalSpend').textContent = `Total: ${formatINR(amazon + online + food + upi + bills)}/mo`;
 
       const pool = state.ltfOnly ? CARDS.filter(c => c.isLtf) : CARDS;
       const ranked = pool
@@ -295,7 +299,10 @@
     }
 
     function renderCards() {
-      let list = CARDS.filter(c => state.category === 'All' || c.categories.includes(state.category));
+      let list = CARDS.filter(c =>
+        (state.category === 'All' || c.categories.includes(state.category)) &&
+        (!state.ltfOnly || c.isLtf)
+      );
       const withStats = list.map(c => ({ card: c, stats: evaluateCard(c) }));
 
       if (state.sortBy === 'savings') {
@@ -305,6 +312,17 @@
       }
 
       const grid = document.getElementById('cardsGrid');
+      if (withStats.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center">
+            <p class="text-sm font-semibold text-slate-700">No cards match both "${state.category}" and Lifetime Free (₹0 Fee).</p>
+            <button type="button" id="resetFiltersBtn" class="mt-3 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">
+              Show All Cards
+            </button>
+          </div>
+        `;
+        return;
+      }
       grid.innerHTML = withStats.map(({ card, stats }) => `
         <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col overflow-hidden">
           <!-- Visual Credit Card Header -->
@@ -369,7 +387,8 @@
 
     function renderCompareTable() {
       const tbody = document.getElementById('compareTableBody');
-      tbody.innerHTML = CARDS.map(card => `
+      const list = CARDS.filter(c => !state.ltfOnly || c.isLtf);
+      tbody.innerHTML = list.map(card => `
         <tr class="hover:bg-slate-50/80 transition">
           <td class="py-3.5 px-4">
             <div class="font-bold text-slate-900">${card.name}</div>
@@ -455,7 +474,7 @@
           <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-bold">${card.isLtf ? '₹0 Lifetime Free' : '₹' + card.annualFee + ' + GST'}</span>
         </div>
         <div>
-          <h4 class="font-bold text-slate-900 mb-1.5">Key Benefits (2026 Verified)</h4>
+          <h4 class="font-bold text-slate-900 mb-1.5">Key Benefits (2026)</h4>
           <ul class="list-disc pl-5 space-y-1 text-slate-700">
             ${card.pros.map(p => `<li>${p}</li>`).join('')}
           </ul>
@@ -496,7 +515,7 @@
       link.addEventListener('click', () => document.getElementById('mobileMenu').classList.add('hidden'));
     });
 
-    ['Online', 'Food', 'Upi', 'Bills'].forEach(key => {
+    ['Amazon', 'Online', 'Food', 'Upi', 'Bills'].forEach(key => {
       const lower = key.toLowerCase();
       document.getElementById(`spend${key}`).addEventListener('input', (e) => {
         state.spends[lower] = Number(e.target.value) || 0;
@@ -505,9 +524,17 @@
       });
     });
 
+    document.getElementById('amazonPrimeToggle').addEventListener('change', (e) => {
+      state.isPrime = e.target.checked;
+      renderCalculator();
+      renderCards();
+    });
+
     document.getElementById('ltfOnlyToggle').addEventListener('change', (e) => {
       state.ltfOnly = e.target.checked;
       renderCalculator();
+      renderCards();
+      renderCompareTable();
     });
 
     document.getElementById('sortSelect').addEventListener('change', (e) => {
@@ -554,6 +581,14 @@
         const idx = faqBtn.dataset.faqIdx;
         const ans = document.getElementById(`faq-ans-${idx}`);
         if (ans) ans.classList.toggle('hidden');
+        return;
+      }
+      if (e.target.id === 'resetFiltersBtn') {
+        state.ltfOnly = false;
+        document.getElementById('ltfOnlyToggle').checked = false;
+        setCategory('All');
+        renderCalculator();
+        renderCompareTable();
       }
     });
 

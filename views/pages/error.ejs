@@ -1,0 +1,15 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<main id="main-content" class="flex-1 bg-[#FFFFFF] py-16">
+  <div class="max-w-xl mx-auto px-4 text-center space-y-4">
+    <div class="text-xs font-bold uppercase tracking-wider text-[#C94343]">HTTP <%= statusCode || 500 %></div>
+    <h1 class="font-heading font-extrabold text-3xl text-[#101D35]"><%= title %></h1>
+    <p class="text-sm text-[#687386]"><%= message %></p>
+    <div class="pt-2">
+      <a href="/" class="px-5 py-2.5 rounded-md bg-[#101D35] text-[#FFFFFF] text-xs font-semibold">Return Home</a>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

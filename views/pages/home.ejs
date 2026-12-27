@@ -1,0 +1,359 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<main id="main-content" class="flex-1">
+  <!-- Section A: Hero -->
+  <section class="bg-[#FFFFFF] border-b border-[#E5E8ED] py-10 sm:py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7 space-y-5">
+        <span class="inline-block text-xs font-semibold px-3 py-1 rounded border border-[#E5E8ED] bg-[#FFFFFF] text-[#101D35]">
+          Verified Indian Card Comparisons • Official Issuer Sources Only
+        </span>
+        <h1 class="font-heading font-extrabold text-3xl sm:text-4xl lg:text-[42px] text-[#101D35] leading-tight">
+          Find the Right Credit Card. Make Every Spend Count.
+        </h1>
+        <p class="text-base text-[#687386] max-w-2xl leading-relaxed">
+          Explore, compare and understand credit cards from leading banks. Find rewards, cashback opportunities and benefits that match your lifestyle.
+        </p>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a href="/cards" class="px-5 py-3 rounded-md bg-[#101D35] hover:bg-[#192B49] text-[#FFFFFF] text-sm font-semibold transition">
+            Explore Credit Cards
+          </a>
+          <a href="/compare" class="px-5 py-3 rounded-md border border-[#101D35] text-[#101D35] hover:bg-[#F5F6F8] text-sm font-semibold transition">
+            Compare Cards
+          </a>
+        </div>
+      </div>
+
+      <!-- Carefully composed neutral credit card visual (no bank logos, no AI people) -->
+      <div class="lg:col-span-5">
+        <div class="bg-[#F5F6F8] border border-[#E5E8ED] rounded-xl p-5 space-y-3">
+          <div class="bg-[#101D35] text-[#FFFFFF] rounded-lg p-5 gold-rule">
+            <div class="flex items-center justify-between text-xs text-slate-200">
+              <span>Verified Comparison Grid</span>
+              <span>India (INR)</span>
+            </div>
+            <div class="mt-6 flex items-center justify-between">
+              <div class="w-10 h-7 rounded border border-[#C7A45C] bg-[#192B49]" aria-hidden="true"></div>
+              <span class="font-heading font-bold text-sm text-[#FFFFFF]">Fees incl. 18% GST</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="bg-[#FFFFFF] border border-[#E5E8ED] rounded-lg p-3">
+              <div class="text-[#687386]">Data standard</div>
+              <div class="font-bold text-[#172033] mt-0.5">Official MITC &amp; KFS</div>
+            </div>
+            <div class="bg-[#FFFFFF] border border-[#E5E8ED] rounded-lg p-3">
+              <div class="text-[#687386]">Missing facts</div>
+              <div class="font-bold text-[#172033] mt-0.5">Shown as Not available</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section B: Smart Card Finder -->
+  <section class="bg-[#F5F6F8] border-b border-[#E5E8ED] py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="bg-[#FFFFFF] border border-[#E5E8ED] rounded-xl p-6 sm:p-8">
+        <div class="max-w-2xl mb-6">
+          <h2 class="font-heading font-bold text-2xl text-[#101D35]">Not Sure Which Card Is Right for You?</h2>
+          <p class="text-sm text-[#687386] mt-1.5">
+            Answer up to five optional questions below. Answers are evaluated only to filter verified cards and are never saved. Eligibility and credit limits are never guaranteed.
+          </p>
+        </div>
+
+        <form action="/finder" method="get" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label for="homeSpend" class="block text-xs font-semibold text-[#172033] mb-1">1. Primary spend area</label>
+            <select id="homeSpend" name="primarySpend" class="w-full px-3 py-2.5 text-sm border border-[#E5E8ED] rounded-md bg-[#FFFFFF] text-[#172033]">
+              <option value="skip">Skip this question</option>
+              <option value="online">Online shopping (Amazon / general e-com)</option>
+              <option value="food_quick">Food delivery &amp; quick commerce</option>
+              <option value="upi">UPI Scan &amp; Pay</option>
+              <option value="bills_airtel">Airtel &amp; utility bills</option>
+            </select>
+          </div>
+          <div>
+            <label for="homeBenefit" class="block text-xs font-semibold text-[#172033] mb-1">2. Benefit preference</label>
+            <select id="homeBenefit" name="benefitType" class="w-full px-3 py-2.5 text-sm border border-[#E5E8ED] rounded-md bg-[#FFFFFF] text-[#172033]">
+              <option value="skip">Skip this question</option>
+              <option value="cashback">Direct cashback</option>
+              <option value="lifetime_free">Lifetime free (₹0 fee)</option>
+              <option value="low_fee">Low annual fee (under ₹600)</option>
+            </select>
+          </div>
+          <div>
+            <label for="homeMonthly" class="block text-xs font-semibold text-[#172033] mb-1">3. Approx. monthly spend</label>
+            <select id="homeMonthly" name="monthlySpend" class="w-full px-3 py-2.5 text-sm border border-[#E5E8ED] rounded-md bg-[#FFFFFF] text-[#172033]">
+              <option value="skip">Skip this question</option>
+              <option value="under_10k">Under ₹10,000 / month</option>
+              <option value="10k_25k">₹10,000 – ₹25,000 / month</option>
+              <option value="25k_50k">₹25,000 – ₹50,000 / month</option>
+              <option value="above_50k">Above ₹50,000 / month</option>
+            </select>
+          </div>
+          <div>
+            <label for="homeFirst" class="block text-xs font-semibold text-[#172033] mb-1">4. First credit card? (optional)</label>
+            <select id="homeFirst" name="firstCard" class="w-full px-3 py-2.5 text-sm border border-[#E5E8ED] rounded-md bg-[#FFFFFF] text-[#172033]">
+              <option value="skip">Skip this question</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+          <div>
+            <label for="homeFee" class="block text-xs font-semibold text-[#172033] mb-1">5. Annual fee comfort</label>
+            <select id="homeFee" name="feeComfort" class="w-full px-3 py-2.5 text-sm border border-[#E5E8ED] rounded-md bg-[#FFFFFF] text-[#172033]">
+              <option value="skip">Skip this question</option>
+              <option value="ltf_only">₹0 Lifetime Free only</option>
+              <option value="up_to_600">Up to ₹600 (incl. GST)</option>
+              <option value="up_to_1500">Up to ₹1,500 (incl. GST)</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full py-2.5 px-4 rounded-md bg-[#101D35] hover:bg-[#192B49] text-[#FFFFFF] text-sm font-semibold transition">
+              Show Matching Cards
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section C: Popular Credit Cards -->
+  <section class="bg-[#FFFFFF] border-b border-[#E5E8ED] py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="font-heading font-bold text-2xl text-[#101D35]">Verified Credit Cards</h2>
+          <p class="text-sm text-[#687386] mt-1">Only cards checked against official issuer KFS, MITC, and T&amp;C sources are published.</p>
+        </div>
+        <a href="/cards" class="text-sm font-semibold text-[#101D35] underline">View all cards</a>
+      </div>
+
+      <% if (cards.length === 0) { %>
+        <div class="border border-[#E5E8ED] rounded-lg p-8 text-center text-sm text-[#687386]">
+          No verified cards are published yet.
+        </div>
+      <% } else { %>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <% cards.forEach(function(card) { %>
+            <article class="border border-[#E5E8ED] rounded-xl bg-[#FFFFFF] p-4 flex flex-col justify-between gap-4">
+              <div class="space-y-3">
+                <%- include('../partials/card-placeholder', { card }) %>
+                <div>
+                  <div class="text-xs text-[#687386] font-medium"><%= card.bank_name %> • <%= card.card_type %></div>
+                  <h3 class="font-heading font-bold text-base text-[#101D35] mt-0.5">
+                    <a href="/cards/<%= card.slug %>" class="hover:underline"><%= card.name %></a>
+                  </h3>
+                </div>
+                <dl class="grid grid-cols-2 gap-2 text-xs border-t border-b border-[#E5E8ED] py-2.5 tabular-nums">
+                  <div>
+                    <dt class="text-[#687386]">Joining Fee</dt>
+                    <dd class="font-bold text-[#172033]">
+                      <%= card.joining_fee_gst_inr === 0 ? '₹0 (Nil)' : `₹${card.joining_fee_inr.toLocaleString('en-IN')} + GST` %>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="text-[#687386]">Annual Fee</dt>
+                    <dd class="font-bold text-[#172033]">
+                      <%= card.annual_fee_gst_inr === 0 ? '₹0 (LTF)' : `₹${card.annual_fee_inr.toLocaleString('en-IN')} + GST` %>
+                    </dd>
+                  </div>
+                </dl>
+                <p class="text-xs text-[#16865B] font-semibold"><%= card.headline_benefit %></p>
+                <p class="text-xs text-[#687386] leading-relaxed"><%= card.summary %></p>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#E5E8ED]">
+                <a href="/cards/<%= card.slug %>" class="px-3 py-2 rounded-md bg-[#101D35] hover:bg-[#192B49] text-[#FFFFFF] text-xs font-semibold">
+                  View Details
+                </a>
+                <label class="inline-flex items-center gap-1.5 text-xs text-[#172033] cursor-pointer">
+                  <input type="checkbox" class="compare-checkbox w-4 h-4 accent-[#101D35]" value="<%= card.slug %>" data-card-name="<%= card.name %>" />
+                  Compare
+                </label>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- Section D: Explore by Category (empty categories hidden) -->
+  <% if (visibleCategories.length > 0) { %>
+  <section class="bg-[#F5F6F8] border-b border-[#E5E8ED] py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <h2 class="font-heading font-bold text-2xl text-[#101D35] mb-2">Explore by Category</h2>
+      <p class="text-sm text-[#475569] mb-6">Categories without approved cards remain hidden until verified options are added.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <% visibleCategories.forEach(function(cat) { %>
+          <a href="/categories/<%= cat.slug %>" class="bg-[#FFFFFF] border border-[#E5E8ED] hover:border-[#101D35] rounded-lg p-4 transition block">
+            <h3 class="font-heading font-bold text-sm text-[#101D35]"><%= cat.name %></h3>
+            <p class="text-xs text-[#687386] mt-1"><%= cat.description %></p>
+          </a>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- Section E: Compare Credit Cards -->
+  <section class="bg-[#FFFFFF] border-b border-[#E5E8ED] py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="max-w-2xl">
+        <h2 class="font-heading font-bold text-2xl text-[#101D35]">Compare Credit Cards Side by Side</h2>
+        <p class="text-sm text-[#687386] mt-1.5">
+          Compare up to 4 cards across joining fees, annual fees + 18% GST, cashback caps, waivers, eligibility criteria, and exclusions.
+        </p>
+      </div>
+      <a href="/compare" class="px-5 py-3 rounded-md bg-[#101D35] hover:bg-[#192B49] text-[#FFFFFF] text-sm font-semibold whitespace-nowrap">
+        Open Comparison Table
+      </a>
+    </div>
+  </section>
+
+  <!-- Section F: Cashback Calculator Preview -->
+  <section class="bg-[#F5F6F8] border-b border-[#E5E8ED] py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="bg-[#FFFFFF] border border-[#E5E8ED] rounded-xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 space-y-3">
+          <h2 class="font-heading font-bold text-2xl text-[#101D35]">Cashback Calculator</h2>
+          <p class="text-sm text-[#687386]">
+            Calculate estimated monthly and annual cashback using official billing-cycle caps, transaction exclusions, 18% GST fees, and eligible fee waivers—or test your own custom rate and cap.
+          </p>
+          <p class="text-xs text-[#687386]">
+            Calculations are estimates based on published card rules and are not guaranteed earnings.
+          </p>
+          <div class="pt-2">
+            <a href="/calculator" class="inline-block px-5 py-3 rounded-md bg-[#101D35] hover:bg-[#192B49] text-[#FFFFFF] text-sm font-semibold">
+              Launch Full Calculator
+            </a>
+          </div>
+        </div>
+        <div class="lg:col-span-5 border border-[#E5E8ED] rounded-lg p-4 bg-[#FFFFFF] space-y-3">
+          <div class="text-xs font-semibold text-[#687386]">Sample Monthly Spend Benchmark (₹34,000/mo)</div>
+          <% defaultCalc.ranked.slice(0, 3).forEach(function(item) { %>
+            <div class="flex items-center justify-between border-t border-[#E5E8ED] pt-2.5 text-xs">
+              <div>
+                <div class="font-bold text-[#101D35]"><%= item.name %></div>
+                <div class="text-[#687386]">Est. net benefit after GST fee</div>
+              </div>
+              <div class="text-right tabular-nums">
+                <div class="font-extrabold text-[#16865B]">₹<%= item.netAnnualBenefit.toLocaleString('en-IN') %>/yr</div>
+                <div class="text-[#687386]">₹<%= item.monthlyCashback.toLocaleString('en-IN') %>/mo gross</div>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section G: Latest Offers -->
+  <section class="bg-[#FFFFFF] border-b border-[#E5E8ED] py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="font-heading font-bold text-2xl text-[#101D35]">Latest Verified Offers</h2>
+          <p class="text-sm text-[#687386] mt-1">Promotions expire automatically after their official end date.</p>
+        </div>
+        <a href="/offers" class="text-sm font-semibold text-[#101D35] underline">All offers</a>
+      </div>
+
+      <% if (offers.length === 0) { %>
+        <div class="border border-[#E5E8ED] rounded-lg p-6 text-sm text-[#687386]">
+          No time-limited bank offers are active right now. Check individual card terms or review our <a href="/guides" class="underline text-[#101D35]">verified guides</a>.
+        </div>
+      <% } else { %>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <% offers.forEach(function(offer) { %>
+            <article class="border border-[#E5E8ED] rounded-lg p-4 bg-[#FFFFFF] space-y-2">
+              <div class="text-xs font-semibold text-[#16865B]"><%= offer.bank_name %> • Valid until <%= offer.ends_at %></div>
+              <h3 class="font-heading font-bold text-base text-[#101D35]"><%= offer.title %></h3>
+              <p class="text-xs text-[#687386]"><%= offer.description %></p>
+              <a href="<%= offer.official_source_url %>" target="_blank" rel="noopener noreferrer" class="inline-block text-xs font-semibold text-[#101D35] underline">Official offer source</a>
+            </article>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- Section H: Educational Guides -->
+  <section class="bg-[#F5F6F8] border-b border-[#E5E8ED] py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="font-heading font-bold text-2xl text-[#101D35]">Educational Guides</h2>
+          <p class="text-sm text-[#475569] mt-1">Clear explanations of fees, GST math, monthly caps, and excluded merchant codes.</p>
+        </div>
+        <a href="/guides" class="text-sm font-semibold text-[#101D35] underline">Read all guides</a>
+      </div>
+
+      <% if (guides.length === 0) { %>
+        <div class="bg-[#FFFFFF] border border-[#E5E8ED] rounded-lg p-6 text-sm text-[#687386]">
+          No guides published yet.
+        </div>
+      <% } else { %>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <% guides.forEach(function(guide) { %>
+            <article class="bg-[#FFFFFF] border border-[#E5E8ED] rounded-xl p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="text-xs font-semibold text-[#16865B]"><%= guide.category %></div>
+                <h3 class="font-heading font-bold text-base text-[#101D35] mt-1.5">
+                  <a href="/guides/<%= guide.slug %>" class="hover:underline"><%= guide.title %></a>
+                </h3>
+                <p class="text-xs text-[#687386] mt-2 leading-relaxed"><%= guide.summary %></p>
+              </div>
+              <div class="text-xs flex items-center justify-between border-t border-[#E5E8ED] pt-3">
+                <span class="text-[#687386]">Verified: <%= guide.last_verified_at %></span>
+                <a href="/guides/<%= guide.slug %>" class="font-semibold text-[#101D35] underline">Read guide</a>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- Section I: Trust and Transparency -->
+  <section class="bg-[#FFFFFF] py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="border border-[#E5E8ED] rounded-xl p-6 sm:p-8 space-y-6">
+        <div class="max-w-2xl">
+          <h2 class="font-heading font-bold text-2xl text-[#101D35]">Trust &amp; Transparency</h2>
+          <p class="text-sm text-[#687386] mt-1">How Cashback Credit Card researches cards, checks terms, and stays independent.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-[#687386] leading-relaxed">
+          <div>
+            <h3 class="font-heading font-bold text-sm text-[#101D35] mb-1.5">1. Official Source Verification</h3>
+            Every published fee, cap, and exclusion is checked against official bank MITC, Key Fact Statement, and T&amp;C PDFs. Unconfirmed claims are marked <strong class="text-[#172033]">Not available</strong>.
+          </div>
+          <div>
+            <h3 class="font-heading font-bold text-sm text-[#101D35] mb-1.5">2. Affiliate Commissions</h3>
+            We may earn a referral fee if you apply through a partner link, at zero extra cost to you. Commission levels never alter calculator maths or cap disclosures.
+          </div>
+          <div>
+            <h3 class="font-heading font-bold text-sm text-[#101D35] mb-1.5">3. Zero Sensitive Data</h3>
+            Smart Card Finder and Calculator inputs are never stored. We never collect card numbers, CVV, OTPs, passwords, PAN, or Aadhaar.
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-4 pt-2 border-t border-[#E5E8ED] text-xs font-semibold">
+          <a href="/editorial-method" class="text-[#101D35] underline">Read our Editorial Method</a>
+          <a href="/affiliate-disclosure" class="text-[#101D35] underline">Read our Affiliate Disclosure</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Floating Compare Tray -->
+<div id="compareTray" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-[#101D35] text-[#FFFFFF] px-4 py-3 rounded-lg shadow-lg border border-[#192B49] flex items-center gap-4 text-xs">
+  <span id="compareTrayText" class="font-semibold">0 cards selected</span>
+  <a id="compareTrayBtn" href="/compare" class="px-3 py-1.5 rounded bg-[#FFFFFF] text-[#101D35] font-bold">Compare Now</a>
+  <button type="button" id="compareTrayClear" class="underline text-slate-200">Clear</button>
+</div>
+
+<%- include('../partials/footer') %>

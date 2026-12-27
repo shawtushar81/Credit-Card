@@ -1,0 +1,75 @@
+<%- include('./partials-header') %>
+
+<div class="space-y-8">
+  <div>
+    <h1 class="font-heading font-extrabold text-2xl text-[#101D35]">Operations Dashboard</h1>
+    <p class="text-xs text-[#687386] mt-1">Manage verified cards, official source URLs, offers, guides, and /go/ affiliate redirect policies.</p>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+    <div class="bg-[#FFFFFF] border border-[#E5E8ED] rounded-lg p-4">
+      <div class="text-[#687386]">Cards in MongoDB</div>
+      <div class="text-2xl font-extrabold text-[#101D35] mt-1"><%= cards.length %></div>
+      <div class="text-[#687386] mt-1"><%= cards.filter(c => c.status === 'published').length %> published / <%= cards.filter(c => c.status !== 'published').length %> draft</div>
+    </div>
+    <div class="bg-[#FFFFFF] border border-[#E5E8ED] rounded-lg p-4">
+      <div class="text-[#687386]">Active Offers</div>
+      <div class="text-2xl font-extrabold text-[#101D35] mt-1"><%= offers.filter(o => o.status === 'active').length %></div>
+      <div class="text-[#687386] mt-1"><%= offers.filter(o => o.status === 'expired').length %> auto-expired</div>
+    </div>
+    <div class="bg-[#FFFFFF] border border-[#E5E8ED] rounded-lg p-4">
+      <div class="text-[#687386]">Published Guides</div>
+      <div class="text-2xl font-extrabold text-[#101D35] mt-1"><%= guides.filter(g => g.status === 'published').length %></div>
+    </div>
+    <div class="bg-[#FFFFFF] border border-[#E5E8ED] rounded-lg p-4">
+      <div class="text-[#687386]">Flagged /go/ Networks</div>
+      <div class="text-2xl font-extrabold text-[#C94343] mt-1"><%= flaggedLinks.length %></div>
+      <div class="text-[#687386] mt-1">Need partner portal verification</div>
+    </div>
+  </div>
+
+  <% if (flaggedLinks.length > 0) { %>
+  <div class="bg-[#FFFFFF] border border-[#C94343] rounded-xl p-5 space-y-2 text-xs">
+    <h2 class="font-heading font-bold text-sm text-[#C94343]">Affiliate Network Redirect Review Required</h2>
+    <p class="text-[#172033]">The following affiliate links remain flagged as <code>unverified_flagged</code> or <code>forbidden_direct_only</code> pending manual confirmation in Cuelinks / EarnKaro / ClariFi:</p>
+    <ul class="list-disc pl-5 text-[#687386] space-y-1">
+      <% flaggedLinks.forEach(function(l) { %>
+        <li><strong><%= l.card_slug %></strong> (<%= l.network_name %>): <%= l.terms_note %></li>
+      <% }); %>
+    </ul>
+  </div>
+  <% } %>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-[#FFFFFF] border border-[#E5E8ED] rounded-xl p-5 space-y-3 text-xs">
+      <h2 class="font-heading font-bold text-base text-[#101D35]">Zero-PII Outbound Click Counts (/go/)</h2>
+      <% if (clickStats.length === 0) { %>
+        <p class="text-[#687386]">No /go/ redirects recorded yet.</p>
+      <% } else { %>
+        <table class="w-full text-left">
+          <thead class="border-b border-[#E5E8ED] text-[#687386]"><tr><th class="py-2">Card Slug</th><th class="py-2 text-right">Clicks</th></tr></thead>
+          <tbody class="divide-y divide-[#E5E8ED]">
+            <% clickStats.forEach(function(stat) { %><tr><td class="py-2 font-semibold"><%= stat._id %></td><td class="py-2 text-right tabular-nums"><%= stat.total %></td></tr><% }); %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+
+    <div class="bg-[#FFFFFF] border border-[#E5E8ED] rounded-xl p-5 space-y-3 text-xs">
+      <h2 class="font-heading font-bold text-base text-[#101D35]">Recent Admin Audit Log</h2>
+      <ul class="divide-y divide-[#E5E8ED]">
+        <% logs.forEach(function(log) { %>
+          <li class="py-2 flex justify-between gap-2">
+            <span><strong><%= log.actor_email %></strong> — <%= log.action %> (<%= log.resource_id %>)</span>
+            <span class="text-[#687386]"><%= log.created_at.slice(0, 16) %></span>
+          </li>
+        <% }); %>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</main>
+<script src="/js/main.js" defer></script>
+</body>
+</html>

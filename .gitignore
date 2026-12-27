@@ -1,0 +1,9 @@
+node_modules/
+.env
+public/uploads/*
+!public/uploads/.gitkeep
+public/css/app.css
+public/fonts/
+coverage/
+*.log
+.DS_Store

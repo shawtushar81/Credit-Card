@@ -1,0 +1,30 @@
+<%- include('./partials-header') %>
+
+<div class="max-w-md mx-auto bg-[#FFFFFF] border border-[#E5E8ED] rounded-xl p-6 space-y-5">
+  <div>
+    <h1 class="font-heading font-bold text-2xl text-[#101D35]">Admin Sign In</h1>
+    <p class="text-xs text-[#687386] mt-1">Two-factor authentication is mandatory for all accounts.</p>
+  </div>
+
+  <% if (error) { %>
+    <div class="border border-[#C94343] bg-[#FFFFFF] text-[#C94343] text-xs p-3 rounded-md"><%= error %></div>
+  <% } %>
+
+  <form action="/admin/login" method="post" class="space-y-4 text-sm">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <div>
+      <label for="loginEmail" class="block text-xs font-semibold text-[#172033] mb-1">Email</label>
+      <input id="loginEmail" type="email" name="email" required autocomplete="username" class="w-full px-3 py-2 border border-[#E5E8ED] rounded-md" />
+    </div>
+    <div>
+      <label for="loginPassword" class="block text-xs font-semibold text-[#172033] mb-1">Password</label>
+      <input id="loginPassword" type="password" name="password" required autocomplete="current-password" class="w-full px-3 py-2 border border-[#E5E8ED] rounded-md" />
+    </div>
+    <button type="submit" class="w-full py-2.5 px-4 rounded-md bg-[#101D35] hover:bg-[#192B49] text-[#FFFFFF] font-semibold">Continue to 2FA</button>
+  </form>
+</div>
+
+</main>
+<script src="/js/main.js" defer></script>
+</body>
+</html>

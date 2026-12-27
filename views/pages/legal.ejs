@@ -1,0 +1,53 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<main id="main-content" class="flex-1 bg-[#FFFFFF] py-8 sm:py-12">
+  <article class="max-w-4xl mx-auto px-4 sm:px-6 space-y-6 text-sm text-[#172033] leading-relaxed">
+    <%- include('../partials/breadcrumbs') %>
+    <h1 class="font-heading font-extrabold text-3xl text-[#101D35]"><%= pageHeading %></h1>
+
+    <% if (pageKey === 'about') { %>
+      <p><strong>cashbackcreditcard.store</strong> is an educational Indian credit card discovery and comparison website focused on transparent fee, cap, and exclusion breakdowns.</p>
+      <div class="border border-[#E5E8ED] rounded-lg p-4 bg-[#F5F6F8] text-xs space-y-1">
+        <p><strong>Owner / Legal Entity Name:</strong> Not yet supplied by site owner (pending confirmation — never fabricated per editorial policy).</p>
+        <p><strong>Editorial Author &amp; Cards Held:</strong> Not yet supplied by site owner.</p>
+      </div>
+    <% } else if (pageKey === 'contact') { %>
+      <p>To report a card fee/cap change or request a correction, contact the site owner once official contact details are published below:</p>
+      <div class="border border-[#E5E8ED] rounded-lg p-4 bg-[#F5F6F8] text-xs space-y-1">
+        <p><strong>Verified Contact Email:</strong> Not yet supplied by site owner.</p>
+        <p><strong>Registered Business Address:</strong> Not yet supplied by site owner.</p>
+        <p><strong>Important:</strong> For card applications, lost cards, or disputes, contact your issuing bank directly.</p>
+      </div>
+    <% } else if (pageKey === 'editorial') { %>
+      <h2 class="font-heading font-bold text-xl text-[#101D35]">How We Fact-Check Every Card</h2>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li>Every rate, monthly cap, joining/renewal fee (+18% GST), waiver rule, and MCC exclusion requires an official bank MITC, Key Fact Statement, or product T&amp;C URL plus a checked date.</li>
+        <li>Claims that cannot be verified in official bank documents are displayed as <strong>Not available</strong> rather than copied from third-party blogs.</li>
+        <li>We clearly distinguish <strong>Verified Facts</strong>, <strong>Editorial Explanations</strong>, and <strong>Estimates</strong> across card reviews and calculators.</li>
+      </ul>
+    <% } else if (pageKey === 'privacy') { %>
+      <p>This Privacy Policy reflects the actual technical behavior of <code>cashbackcreditcard.store</code>:</p>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li><strong>No sensitive PII collected:</strong> We never ask for or store credit card numbers, CVV, banking passwords, OTPs, PAN, Aadhaar, or income documents.</li>
+        <li><strong>Zero-storage Smart Card Finder &amp; Calculator:</strong> Your spend inputs and Smart Card Finder selections are processed on the request and are <strong>not stored</strong> in MongoDB or user cookies.</li>
+        <li><strong>Outbound <code>/go/</code> click counts:</strong> When you click an affiliate redirect link, we record only the card slug, timestamp, referer hostname (path/query stripped), and coarse device category (mobile/tablet/desktop). We do not log client IP addresses or visitor identifiers.</li>
+        <li><strong>Admin cookies:</strong> Strictly necessary HTTPOnly session cookies (<code>ccc_sid</code>) are set only for authenticated administrators/editors.</li>
+      </ul>
+      <p class="text-xs text-[#687386] border-t border-[#E5E8ED] pt-3"><strong>[Legal Review Item]:</strong> Have Indian counsel review DPDP Act 2023 notice wording, grievance officer details, and retention schedule once business contact info is added.</p>
+    <% } else if (pageKey === 'terms') { %>
+      <p>By accessing <code>cashbackcreditcard.store</code>, you agree that all card summaries and calculator results are informational estimates and do not constitute binding bank offers.</p>
+      <p class="text-xs text-[#687386] border-t border-[#E5E8ED] pt-3"><strong>[Legal Review Item]:</strong> Have counsel review governing law, jurisdiction in India, and limitation of liability clauses alongside final entity details.</p>
+    <% } else if (pageKey === 'disclosure') { %>
+      <p>Some application links on this website are affiliate links tagged with <code>rel="sponsored nofollow noopener"</code>. When you apply through a partner link, we may receive a referral commission from the issuer or affiliate network at no additional cost to you.</p>
+      <p>Affiliate commissions never determine whether a card passes fact verification or how calculator maths rank net rupee savings.</p>
+      <p class="text-xs text-[#687386] border-t border-[#E5E8ED] pt-3"><strong>[Legal Review Item]:</strong> Confirm ASCI influencer/financial affiliate disclosure wording and specific partner names once network approvals are finalized.</p>
+    <% } else if (pageKey === 'disclaimer') { %>
+      <p><strong>cashbackcreditcard.store is not a bank, NBFC, credit bureau, or registered investment/financial advisor.</strong> Content is strictly educational and not personal financial advice.</p>
+      <p>Bank fees, cashback caps, and exclusions change periodically. Always read your issuing bank's Most Important Terms &amp; Conditions (MITC) and Key Fact Statement before submitting an application.</p>
+      <p class="text-xs text-[#687386] border-t border-[#E5E8ED] pt-3"><strong>[Legal Review Item]:</strong> Verify RBI/SEBI non-advisory disclaimer text with legal counsel before launch.</p>
+    <% } %>
+  </article>
+</main>
+
+<%- include('../partials/footer') %>

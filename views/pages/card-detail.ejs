@@ -1,0 +1,185 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<main id="main-content" class="flex-1 bg-[#FFFFFF] py-8 sm:py-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-10">
+    <%- include('../partials/breadcrumbs') %>
+
+    <!-- Above the Fold (Section 6) -->
+    <section class="border border-[#E5E8ED] rounded-xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-4">
+        <%- include('../partials/card-placeholder', { card }) %>
+      </div>
+      <div class="lg:col-span-8 space-y-4">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="badge-verified px-2.5 py-0.5 rounded font-semibold">Verified Fact</span>
+          <span class="text-[#687386]">Last verified: <strong class="text-[#172033]"><%= card.last_verified_at %></strong></span>
+          <span class="text-[#687386]">• Bank: <strong class="text-[#172033]"><%= card.bank_name %></strong></span>
+        </div>
+
+        <h1 class="font-heading font-extrabold text-2xl sm:text-3xl text-[#101D35]"><%= card.name %></h1>
+        <p class="text-sm text-[#687386]"><%= card.summary %></p>
+
+        <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-b border-[#E5E8ED] py-4 text-xs tabular-nums">
+          <div>
+            <dt class="text-[#687386]">Joining Fee</dt>
+            <dd class="font-bold text-sm text-[#172033] mt-0.5"><%= card.joining_fee_gst_inr === 0 ? '₹0 (Nil)' : `₹${card.joining_fee_inr} + GST (₹${card.joining_fee_gst_inr})` %></dd>
+          </div>
+          <div>
+            <dt class="text-[#687386]">Annual Fee</dt>
+            <dd class="font-bold text-sm text-[#172033] mt-0.5"><%= card.annual_fee_gst_inr === 0 ? '₹0 (Lifetime Free)' : `₹${card.annual_fee_inr} + GST (₹${card.annual_fee_gst_inr})` %></dd>
+          </div>
+          <div class="col-span-2">
+            <dt class="text-[#687386]">Key Benefit</dt>
+            <dd class="font-bold text-sm text-[#16865B] mt-0.5"><%= card.headline_benefit %></dd>
+          </div>
+        </dl>
+
+        <p class="text-xs text-[#687386]"><strong>Eligibility Summary:</strong> <%= card.eligibility_summary %></p>
+
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <a href="<%= outbound.href %>" target="_blank" rel="sponsored nofollow noopener" class="px-5 py-3 rounded-md bg-[#101D35] hover:bg-[#192B49] text-[#FFFFFF] text-sm font-semibold">
+            Apply on Official Bank Website →
+          </a>
+          <a href="/compare?cards=<%= card.slug %>" class="px-4 py-3 rounded-md border border-[#E5E8ED] text-sm font-semibold text-[#101D35] hover:bg-[#F5F6F8]">
+            Compare With Another Card
+          </a>
+        </div>
+        <p class="text-[11px] text-[#687386]">
+          Affiliate Disclosure: This outbound link may earn a referral fee at zero cost to you (<a href="/affiliate-disclosure" class="underline text-[#101D35]">read disclosure</a>). Approval and credit limits are at the issuer's sole discretion.
+        </p>
+      </div>
+    </section>
+
+    <!-- 13 Structured Sections (Section 6) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-8 space-y-8 text-sm leading-relaxed">
+        <section>
+          <div class="flex items-center gap-2 mb-2"><span class="badge-editorial text-[11px] px-2 py-0.5 rounded font-semibold">Editorial Explanation</span></div>
+          <h2 class="font-heading font-bold text-xl text-[#101D35] mb-2">1. Card Overview</h2>
+          <p class="text-[#172033]"><%= card.summary %></p>
+        </section>
+
+        <section>
+          <div class="flex items-center gap-2 mb-2"><span class="badge-verified text-[11px] px-2 py-0.5 rounded font-semibold">Verified Fact</span></div>
+          <h2 class="font-heading font-bold text-xl text-[#101D35] mb-3">2 &amp; 3. Main Benefits, Cashback Structure &amp; Caps</h2>
+          <div class="overflow-x-auto border border-[#E5E8ED] rounded-lg">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-[#F5F6F8] text-[#101D35] border-b border-[#E5E8ED]">
+                <tr><th class="p-3">Category / Tier</th><th class="p-3">Rate</th><th class="p-3">Monthly / Cycle Cap</th></tr>
+              </thead>
+              <tbody class="divide-y divide-[#E5E8ED]">
+                <% (card.cashback_structure || []).forEach(function(row) { %>
+                  <tr><td class="p-3 font-medium text-[#172033]"><%= row.label %></td><td class="p-3 font-bold text-[#16865B]"><%= row.rate %></td><td class="p-3 text-[#687386]"><%= row.cap %></td></tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="grid grid-cols-1 sm:grid-cols-2 gap-6 border-t border-[#E5E8ED] pt-6">
+          <div>
+            <h2 class="font-heading font-bold text-lg text-[#101D35] mb-2">4. Joining &amp; Annual Fees</h2>
+            <p class="text-xs text-[#172033]"><%= card.fee_waiver_text || 'Not available' %></p>
+          </div>
+          <div>
+            <h2 class="font-heading font-bold text-lg text-[#101D35] mb-2">5. Reward Redemption Process</h2>
+            <p class="text-xs text-[#172033]"><%= card.redemption_process || 'Not available' %></p>
+          </div>
+          <div>
+            <h2 class="font-heading font-bold text-lg text-[#101D35] mb-2">6. Eligibility Criteria</h2>
+            <p class="text-xs text-[#172033]"><%= card.eligibility_summary || 'Not available' %></p>
+          </div>
+          <div>
+            <h2 class="font-heading font-bold text-lg text-[#101D35] mb-2">7. Required Documents</h2>
+            <ul class="list-disc pl-4 text-xs text-[#172033] space-y-1">
+              <% (card.required_documents || ['Not available']).forEach(function(doc) { %><li><%= doc %></li><% }); %>
+            </ul>
+          </div>
+        </section>
+
+        <section class="border-t border-[#E5E8ED] pt-6 space-y-3">
+          <h2 class="font-heading font-bold text-xl text-[#101D35]">8. Interest Rates, Welcome &amp; Milestone Details</h2>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="border border-[#E5E8ED] rounded-lg p-3"><dt class="text-[#687386]">Welcome Benefits</dt><dd class="font-semibold text-[#172033] mt-1"><%= card.welcome_benefits || 'Not available' %></dd></div>
+            <div class="border border-[#E5E8ED] rounded-lg p-3"><dt class="text-[#687386]">Lounge Access</dt><dd class="font-semibold text-[#172033] mt-1"><%= card.lounge_access || 'Not available' %></dd></div>
+            <div class="border border-[#E5E8ED] rounded-lg p-3"><dt class="text-[#687386]">Fuel Surcharge Waiver</dt><dd class="font-semibold text-[#172033] mt-1"><%= card.fuel_surcharge_waiver || 'Not available' %></dd></div>
+            <div class="border border-[#E5E8ED] rounded-lg p-3"><dt class="text-[#687386]">Charges &amp; Taxes</dt><dd class="font-semibold text-[#172033] mt-1"><%= card.interest_and_charges || 'Not available' %></dd></div>
+          </dl>
+        </section>
+
+        <section class="border-t border-[#E5E8ED] pt-6 space-y-4">
+          <h2 class="font-heading font-bold text-xl text-[#101D35]">9 &amp; 10. Cashback Limitations, Exclusions &amp; Disadvantages</h2>
+          <p class="text-xs text-[#172033]"><strong>Limitations:</strong> <%= card.cashback_limitations || 'Not available' %></p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="border border-[#E5E8ED] rounded-lg p-4">
+              <h3 class="font-bold text-[#101D35] mb-2">Excluded Spends (0% Cashback)</h3>
+              <ul class="list-disc pl-4 space-y-1 text-[#687386]">
+                <% (card.exclusions || ['Not available']).forEach(function(ex) { %><li><%= ex %></li><% }); %>
+              </ul>
+            </div>
+            <div class="border border-[#E5E8ED] rounded-lg p-4">
+              <h3 class="font-bold text-[#C94343] mb-2">Disadvantages / Watch-outs</h3>
+              <ul class="list-disc pl-4 space-y-1 text-[#687386]">
+                <% (card.disadvantages || ['Not available']).forEach(function(dis) { %><li><%= dis %></li><% }); %>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="border-t border-[#E5E8ED] pt-6 space-y-3">
+          <h2 class="font-heading font-bold text-xl text-[#101D35]">11. Frequently Asked Questions</h2>
+          <% if ((card.faqs || []).length === 0) { %>
+            <p class="text-xs text-[#687386]">Not available.</p>
+          <% } else { %>
+            <% card.faqs.forEach(function(faq) { %>
+              <details class="border border-[#E5E8ED] rounded-lg p-4">
+                <summary class="font-semibold text-sm text-[#101D35] cursor-pointer"><%= faq.q %></summary>
+                <p class="text-xs text-[#687386] mt-2"><%= faq.a %></p>
+              </details>
+            <% }); %>
+          <% } %>
+        </section>
+      </div>
+
+      <!-- Sidebar: Verified Fact Ledger & Section 12 & 13 -->
+      <aside id="official-terms" class="lg:col-span-4 space-y-6">
+        <div class="border border-[#E5E8ED] rounded-xl p-5 bg-[#FFFFFF] space-y-4">
+          <h2 class="font-heading font-bold text-base text-[#101D35]">13. Official Source Ledger</h2>
+          <div class="space-y-3 text-xs">
+            <% (card.verified_facts || []).forEach(function(fact) { %>
+              <div class="border-t border-[#E5E8ED] pt-2.5">
+                <div class="font-semibold text-[#172033]"><%= fact.label %></div>
+                <% if (fact.value === 'Not available' || !fact.source_url) { %>
+                  <div class="text-[#687386] mt-0.5">Not available (unverified in official MITC/KFS)</div>
+                <% } else { %>
+                  <div class="text-[#172033] mt-0.5"><%= fact.value %></div>
+                  <div class="text-[#687386] mt-1">
+                    Checked: <%= fact.last_checked_at %> •
+                    <a href="<%= fact.source_url %>" target="_blank" rel="noopener noreferrer" class="underline text-[#101D35]">Official source</a>
+                  </div>
+                <% } %>
+              </div>
+            <% }); %>
+          </div>
+          <div class="border-t border-[#E5E8ED] pt-3 space-y-1.5 text-xs">
+            <div><a href="<%= card.official_product_url %>" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-[#101D35]">Official Product Page</a></div>
+            <div><a href="<%= card.official_tnc_url %>" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-[#101D35]">Official KFS / Terms &amp; Conditions PDF</a></div>
+          </div>
+        </div>
+
+        <div class="border border-[#E5E8ED] rounded-xl p-5 bg-[#F5F6F8] space-y-3">
+          <h2 class="font-heading font-bold text-base text-[#101D35]">12. Similar Credit Cards</h2>
+          <% similarCards.forEach(function(sim) { %>
+            <a href="/cards/<%= sim.slug %>" class="block bg-[#FFFFFF] border border-[#E5E8ED] rounded-lg p-3 hover:border-[#101D35]">
+              <div class="font-bold text-xs text-[#101D35]"><%= sim.name %></div>
+              <div class="text-[11px] text-[#687386] mt-0.5"><%= sim.headline_benefit %></div>
+            </a>
+          <% }); %>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

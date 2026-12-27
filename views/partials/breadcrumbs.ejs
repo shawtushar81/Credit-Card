@@ -1,0 +1,16 @@
+<% if (Array.isArray(seo?.breadcrumbs) && seo.breadcrumbs.length > 0) { %>
+<nav aria-label="Breadcrumb" class="text-xs text-[#687386] mb-4">
+  <ol class="flex flex-wrap items-center gap-1.5">
+    <% seo.breadcrumbs.forEach(function(crumb, idx) { %>
+      <% if (idx > 0) { %><li aria-hidden="true">/</li><% } %>
+      <li>
+        <% if (idx < seo.breadcrumbs.length - 1) { %>
+          <a href="<%= crumb.url %>" class="hover:text-[#101D35] underline"><%= crumb.name %></a>
+        <% } else { %>
+          <span class="text-[#172033] font-medium" aria-current="page"><%= crumb.name %></span>
+        <% } %>
+      </li>
+    <% }); %>
+  </ol>
+</nav>
+<% } %>
