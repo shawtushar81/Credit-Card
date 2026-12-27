@@ -13,7 +13,6 @@ export function Footer() {
                 alt="Cashback Credit Card logo"
                 width={36}
                 height={36}
-                loading="lazy"
                 className="w-9 h-9 rounded bg-[#FFFFFF] p-0.5 object-contain"
               />
             </picture>
