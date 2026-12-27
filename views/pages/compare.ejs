@@ -1,8 +1,8 @@
 <%- include('../partials/head') %>
 <%- include('../partials/navbar') %>
 
-<main id="main-content" class="flex-1 bg-[#FFFFFF] py-8 sm:py-12">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
+<main id="main-content" class="flex-1 bg-[#FFFFFF] py-8 sm:py-12 min-w-0">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-8 min-w-0">
     <%- include('../partials/breadcrumbs') %>
 
     <div>
@@ -38,10 +38,10 @@
         <table class="w-full min-w-[680px] text-left text-xs border-collapse">
           <thead>
             <tr class="bg-[#101D35] text-[#FFFFFF]">
-              <th class="sticky left-0 z-10 bg-[#101D35] p-3.5 w-44 font-heading font-bold border-r border-[#192B49]">Attribute</th>
+              <th class="sticky left-0 z-10 bg-[#101D35] text-[#FFFFFF] p-3.5 w-40 sm:w-44 font-heading font-bold border-r border-[#192B49]">Attribute</th>
               <% selectedCards.forEach(function(card) { %>
-                <th class="p-3.5 min-w-[200px] border-r border-[#192B49] last:border-r-0">
-                  <div class="font-heading font-bold text-sm"><%= card.name %></div>
+                <th class="p-3.5 min-w-[200px] border-r border-[#192B49] last:border-r-0 text-[#FFFFFF]">
+                  <div class="font-heading font-bold text-sm text-[#FFFFFF]"><%= card.name %></div>
                   <div class="text-[11px] text-slate-300 font-normal mt-0.5"><%= card.bank_name %></div>
                 </th>
               <% }); %>

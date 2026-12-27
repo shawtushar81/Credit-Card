@@ -17,29 +17,23 @@ async function optimizeAssets() {
     fs.writeFileSync(gitkeep, '');
   }
 
-  const fontCopies = [
-    {
-      src: path.join(root, 'node_modules', '@fontsource', 'inter', 'files', 'inter-latin-wght-normal.woff2'),
-      dest: path.join(fontsDest, 'inter-latin-wght-normal.woff2')
-    },
-    {
-      src: path.join(root, 'node_modules', '@fontsource', 'manrope', 'files', 'manrope-latin-wght-normal.woff2'),
-      dest: path.join(fontsDest, 'manrope-latin-wght-normal.woff2')
-    }
+  // Copy explicit upright static weights for Inter & Manrope (never italic/100 weights)
+  const fontMap = [
+    ['@fontsource/inter/files/inter-latin-400-normal.woff2', 'inter-400.woff2'],
+    ['@fontsource/inter/files/inter-latin-500-normal.woff2', 'inter-500.woff2'],
+    ['@fontsource/inter/files/inter-latin-600-normal.woff2', 'inter-600.woff2'],
+    ['@fontsource/inter/files/inter-latin-700-normal.woff2', 'inter-700.woff2'],
+    ['@fontsource/manrope/files/manrope-latin-600-normal.woff2', 'manrope-600.woff2'],
+    ['@fontsource/manrope/files/manrope-latin-700-normal.woff2', 'manrope-700.woff2'],
+    ['@fontsource/manrope/files/manrope-latin-800-normal.woff2', 'manrope-800.woff2']
   ];
 
-  // Fallback to 400/600/700 static woff2 if variable wght-normal doesn't exist
-  for (const item of fontCopies) {
-    if (fs.existsSync(item.src)) {
-      fs.copyFileSync(item.src, item.dest);
+  for (const [relSrc, destName] of fontMap) {
+    const absSrc = path.join(root, 'node_modules', ...relSrc.split('/'));
+    if (fs.existsSync(absSrc)) {
+      fs.copyFileSync(absSrc, path.join(fontsDest, destName));
     } else {
-      const dir = path.dirname(item.src);
-      if (fs.existsSync(dir)) {
-        const files = fs.readdirSync(dir).filter((f) => f.includes('latin') && f.endsWith('.woff2'));
-        if (files.length > 0) {
-          fs.copyFileSync(path.join(dir, files[0]), item.dest);
-        }
-      }
+      throw new Error(`Expected font asset missing: ${absSrc}`);
     }
   }
 
@@ -56,7 +50,7 @@ async function optimizeAssets() {
       .toFile(path.join(imagesDest, 'logo.png'));
   }
 
-  console.log('Assets optimized into public/fonts and public/images.');
+  console.log('Upright Inter/Manrope fonts & WebP logo written to public/.');
 }
 
 if (require.main === module) {

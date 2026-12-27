@@ -55,6 +55,105 @@
     });
   }
 
+  // Live Homepage Interactive Cashback Calculator (matches verified server engine rules)
+  const hcResults = document.getElementById('hcResultsList');
+  if (hcResults) {
+    const numVal = (id) => Math.max(0, Number(document.getElementById(id)?.value) || 0);
+    const formatINR = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+
+    function recomputeHomeCalc() {
+      const amazon = numVal('hcAmazon');
+      const online = numVal('hcOnline');
+      const food = numVal('hcFood');
+      const bills = numVal('hcBills');
+      const isPrime = Boolean(document.getElementById('hcPrime')?.checked);
+      const ltfOnly = Boolean(document.getElementById('hcLtf')?.checked);
+
+      const totalMo = amazon + online + food + bills;
+      const totalLabel = document.getElementById('hcTotalLabel');
+      if (totalLabel) totalLabel.textContent = `Spend: ${formatINR(totalMo)}/mo`;
+
+      const eligibleBaseAnnual = (amazon + online + food) * 12;
+
+      const models = [
+        {
+          slug: 'sbi-cashback',
+          name: 'SBI Cashback Credit Card',
+          isLtf: false,
+          capText: '₹2,000/cycle (5% Online)',
+          calc() {
+            const mo = Math.min((amazon + online + food) * 0.05, 2000);
+            const fee = eligibleBaseAnnual >= 200000 ? 0 : 1179;
+            return { mo, net: mo * 12 - fee };
+          }
+        },
+        {
+          slug: 'hdfc-swiggy-blck',
+          name: 'Swiggy BLCK HDFC Bank Credit Card',
+          isLtf: false,
+          capText: '₹1,500 Swiggy + ₹1,500 Online/cycle',
+          calc() {
+            const mo = Math.min(food * 0.10, 1500) + Math.min(amazon * 0.05, 1500) + Math.min(online * 0.01, 1000);
+            return { mo, net: mo * 12 - 1180 };
+          }
+        },
+        {
+          slug: 'axis-airtel',
+          name: 'Airtel Axis Bank Credit Card',
+          isLtf: false,
+          capText: '25%/10% capped at 2×/1× 1% base + partner caps',
+          calc() {
+            const base = (amazon + online) * 0.01;
+            const utilCb = Math.min(bills * 0.10, base * 1);
+            const foodCb = Math.min(food * 0.10, 200);
+            const mo = base + utilCb + foodCb;
+            const fee = (totalMo * 12) >= 200000 ? 0 : 590;
+            return { mo, net: mo * 12 - fee };
+          }
+        },
+        {
+          slug: 'icici-amazon',
+          name: 'Amazon Pay ICICI Credit Card',
+          isLtf: true,
+          capText: 'Uncapped Amazon Pay balance (₹0 fee)',
+          calc() {
+            const rate = isPrime ? 0.05 : 0.03;
+            const mo = amazon * rate + (online + food) * 0.01;
+            return { mo, net: mo * 12 };
+          }
+        }
+      ];
+
+      const ranked = models
+        .filter((m) => !ltfOnly || m.isLtf)
+        .map((m) => ({ ...m, ...m.calc() }))
+        .sort((a, b) => b.net - a.net)
+        .slice(0, 3);
+
+      hcResults.innerHTML = ranked
+        .map(
+          (item) => `
+          <div class="flex items-center justify-between border-t border-[#E5E8ED] pt-3 text-xs">
+            <div class="min-w-0 pr-3">
+              <a href="/cards/${item.slug}" class="font-bold text-[#101D35] hover:underline">${item.name}</a>
+              <div class="text-[#687386] mt-0.5">${item.capText}</div>
+            </div>
+            <div class="text-right tabular-nums shrink-0">
+              <div class="font-extrabold text-sm text-[#16865B]">${formatINR(item.net)}/yr</div>
+              <div class="text-[#687386]">${formatINR(item.mo)}/mo gross</div>
+            </div>
+          </div>`
+        )
+        .join('');
+    }
+
+    document.querySelectorAll('.hc-input').forEach((el) => {
+      el.addEventListener('input', recomputeHomeCalc);
+      el.addEventListener('change', recomputeHomeCalc);
+    });
+    recomputeHomeCalc();
+  }
+
   // Admin card image upload helper (validates license URL + uploads to /admin/uploads/card-image)
   const uploadBtn = document.getElementById('uploadCardArtBtn');
   if (uploadBtn) {

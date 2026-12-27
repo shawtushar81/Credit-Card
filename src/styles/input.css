@@ -3,17 +3,52 @@
 @font-face {
   font-family: "Inter";
   font-style: normal;
-  font-weight: 400 700;
+  font-weight: 400;
   font-display: swap;
-  src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2");
+  src: url("/fonts/inter-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/inter-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/inter-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/inter-700.woff2") format("woff2");
 }
 
 @font-face {
   font-family: "Manrope";
   font-style: normal;
-  font-weight: 600 800;
+  font-weight: 600;
   font-display: swap;
-  src: url("/fonts/manrope-latin-wght-normal.woff2") format("woff2");
+  src: url("/fonts/manrope-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/manrope-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("/fonts/manrope-800.woff2") format("woff2");
 }
 
 :root {
@@ -35,12 +70,20 @@
     color: var(--text-primary);
     background-color: var(--bg-primary);
     scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  main, section, header, footer {
+    min-width: 0;
   }
 
   h1, h2, h3, h4, .font-heading {
     font-family: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-    color: var(--brand-navy);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
   }
 
   a:focus-visible,
