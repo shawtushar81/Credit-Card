@@ -1,9 +1,57 @@
-import type { CollectionConfig } from 'payload'
-import { isAdmin, isAdminField, isAdminOrEditor, publishedOrStaff } from '../access/policies'
-import { validateCardCanPublish } from '../lib/validation'
+import type { CollectionConfig, Field } from 'payload'
+import {
+  isAdmin,
+  isAdminField,
+  isAdminOrEditor,
+  isAdminOrEditorField,
+  publishedOrStaff,
+} from '../access/policies'
+import {
+  computeFeeGroupTotal,
+  computeIsLifetimeFree,
+  isValidHttpsUrl,
+  validateCardCanPublish,
+} from '../lib/validation'
+import { sourceFields } from './shared/sourceFields'
+
+function createFeeGroup(name: 'joiningFee' | 'annualFee', label: string): Field {
+  return {
+    name,
+    label,
+    type: 'group',
+    fields: [
+      {
+        type: 'row',
+        fields: [
+          {
+            name: 'amountInr',
+            type: 'number',
+            min: 0,
+          },
+          {
+            name: 'gstPercent',
+            type: 'number',
+            min: 0,
+            max: 100,
+          },
+          {
+            name: 'gstTotalInr',
+            type: 'number',
+            admin: {
+              readOnly: true,
+              description: 'Auto-computed only when both amountInr and gstPercent are provided.',
+            },
+          },
+        ],
+      },
+      ...sourceFields,
+    ],
+  }
+}
 
 export const Cards: CollectionConfig = {
   slug: 'cards',
+  timestamps: true,
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'bankName', 'verificationStatus', 'status', 'lastCheckedAt'],
@@ -20,12 +68,25 @@ export const Cards: CollectionConfig = {
         if (!data) return data
         const merged = { ...(originalDoc || {}), ...data }
 
-        // Keep GST-inclusive fees deterministic (18% GST)
-        const joining = Number(merged.joiningFeeInr || 0)
-        const annual = Number(merged.annualFeeInr || 0)
-        data.joiningFeeGstInr = Math.round(joining * 1.18)
-        data.annualFeeGstInr = Math.round(annual * 1.18)
-        data.isLifetimeFree = joining === 0 && annual === 0
+        // Compute GST totals ONLY when both amountInr and gstPercent exist
+        if (merged.joiningFee) {
+          data.joiningFee = {
+            ...merged.joiningFee,
+            gstTotalInr: computeFeeGroupTotal(merged.joiningFee),
+          }
+        }
+        if (merged.annualFee) {
+          data.annualFee = {
+            ...merged.annualFee,
+            gstTotalInr: computeFeeGroupTotal(merged.annualFee),
+          }
+        }
+
+        // True ONLY when both fee amounts are explicitly 0 (null/empty is NEVER lifetime free)
+        data.isLifetimeFree = computeIsLifetimeFree(
+          data.joiningFee ?? merged.joiningFee,
+          data.annualFee ?? merged.annualFee
+        )
 
         if (merged.status === 'published') {
           let imageLicensed = true
@@ -38,7 +99,9 @@ export const Cards: CollectionConfig = {
                   id: mediaId,
                   req,
                 })
-                imageLicensed = Boolean(mediaDoc?.licenseSourceUrl && mediaDoc?.licensedBy)
+                imageLicensed = Boolean(
+                  mediaDoc?.licenseSourceUrl && mediaDoc?.licensedBy && mediaDoc?.licenseCheckedAt
+                )
               } catch {
                 imageLicensed = false
               }
@@ -53,9 +116,17 @@ export const Cards: CollectionConfig = {
             verificationStatus: merged.verificationStatus,
             lastCheckedAt: merged.lastCheckedAt,
             officialProductUrl: merged.officialProductUrl,
-            verifiedFacts: merged.verifiedFacts,
+            officialMitcUrl: merged.officialMitcUrl,
             cardImage: merged.cardImage,
             cardImageLicenseVerified: imageLicensed,
+            joiningFee: data.joiningFee ?? merged.joiningFee,
+            annualFee: data.annualFee ?? merged.annualFee,
+            waivers: merged.waivers,
+            cashbackRules: merged.cashbackRules,
+            exclusions: merged.exclusions,
+            charges: merged.charges,
+            eligibility: merged.eligibility,
+            otherFacts: merged.otherFacts,
           })
 
           if (!check.valid) {
@@ -68,24 +139,34 @@ export const Cards: CollectionConfig = {
     ],
   },
   fields: [
-    {
-      name: 'name',
-      type: 'text',
-      required: true,
-    },
-    {
-      name: 'slug',
-      type: 'text',
-      required: true,
-      unique: true,
-    },
+    { name: 'name', type: 'text', required: true },
     {
       name: 'bankName',
       type: 'text',
       required: true,
-      admin: {
-        description: 'Issuer text name only — never display bank logos (Rule 2).',
-      },
+      admin: { description: 'Issuer text name only — never display bank logos (Rule 2).' },
+    },
+    { name: 'slug', type: 'text', required: true, unique: true, index: true },
+    {
+      name: 'status',
+      type: 'select',
+      required: true,
+      defaultValue: 'draft',
+      index: true,
+      options: [
+        { label: 'Draft', value: 'draft' },
+        { label: 'Published', value: 'published' },
+      ],
+    },
+    {
+      name: 'verificationStatus',
+      type: 'select',
+      required: true,
+      defaultValue: 'UNVERIFIED',
+      options: [
+        { label: 'UNVERIFIED (Draft Only)', value: 'UNVERIFIED' },
+        { label: 'VERIFIED (Official MITC/KFS Backed)', value: 'VERIFIED' },
+      ],
     },
     {
       name: 'categories',
@@ -106,111 +187,186 @@ export const Cards: CollectionConfig = {
       name: 'cardImage',
       type: 'upload',
       relationTo: 'media',
-      admin: {
-        description: 'Optional licensed artwork only. Leave blank to render a neutral placeholder.',
-      },
+      admin: { description: 'Optional licensed artwork only. Leave blank for a neutral placeholder.' },
     },
     {
-      type: 'row',
-      fields: [
-        { name: 'joiningFeeInr', type: 'number', min: 0, defaultValue: 0 },
-        { name: 'joiningFeeGstInr', type: 'number', min: 0, defaultValue: 0, admin: { readOnly: true } },
-        { name: 'annualFeeInr', type: 'number', min: 0, defaultValue: 0 },
-        { name: 'annualFeeGstInr', type: 'number', min: 0, defaultValue: 0, admin: { readOnly: true } },
+      name: 'network',
+      type: 'select',
+      hasMany: true,
+      options: [
+        { label: 'Visa', value: 'visa' },
+        { label: 'Mastercard', value: 'mastercard' },
+        { label: 'RuPay', value: 'rupay' },
+        { label: 'American Express', value: 'amex' },
+        { label: 'Diners Club', value: 'diners' },
       ],
     },
+    { name: 'headlineBenefit', type: 'text', required: true },
+    { name: 'summary', type: 'textarea', required: true },
+
+    createFeeGroup('joiningFee', 'Joining Fee'),
+    createFeeGroup('annualFee', 'Annual / Renewal Fee'),
     {
       name: 'isLifetimeFree',
       type: 'checkbox',
       defaultValue: false,
-      admin: { readOnly: true },
+      admin: {
+        readOnly: true,
+        description: 'True only when both joiningFee and annualFee amounts are explicitly 0.',
+      },
     },
-    { name: 'waiverSpendInr', type: 'number', min: 0, defaultValue: 0 },
-    { name: 'feeWaiverRule', type: 'text', defaultValue: 'Not available' },
-    { name: 'headlineBenefit', type: 'text', required: true },
-    { name: 'summary', type: 'textarea', required: true },
+
     {
-      name: 'benefits',
+      name: 'waivers',
       type: 'array',
       fields: [
-        { name: 'title', type: 'text', required: true },
-        { name: 'rate', type: 'text', required: true },
-        { name: 'monthlyCap', type: 'text', defaultValue: 'Not available' },
-        { name: 'notes', type: 'text' },
+        {
+          name: 'appliesTo',
+          type: 'select',
+          required: true,
+          options: [
+            { label: 'Joining Fee', value: 'joining' },
+            { label: 'Renewal / Annual Fee', value: 'renewal' },
+          ],
+        },
+        { name: 'spendInr', type: 'number', min: 0 },
+        { name: 'periodDays', type: 'number', min: 1 },
+        { name: 'excludedSpends', type: 'text' },
+        ...sourceFields,
       ],
     },
+
     {
-      name: 'comparisonAttributes',
+      name: 'cashbackRules',
+      type: 'array',
+      fields: [
+        { name: 'label', type: 'text', required: true },
+        { name: 'ratePercent', type: 'number', min: 0, max: 100 },
+        {
+          name: 'channel',
+          type: 'select',
+          options: [
+            { label: 'Online', value: 'online' },
+            { label: 'Offline / POS', value: 'offline' },
+            { label: 'UPI', value: 'upi' },
+            { label: 'Partner App', value: 'app' },
+            { label: 'Any', value: 'any' },
+          ],
+        },
+        { name: 'merchants', type: 'text' },
+        { name: 'mccCodes', type: 'text' },
+        { name: 'condition', type: 'text', admin: { description: 'e.g. Prime members only' } },
+        { name: 'minTxnInr', type: 'number', min: 0 },
+        { name: 'earnStepInr', type: 'number', min: 1 },
+        {
+          name: 'capType',
+          type: 'select',
+          options: [
+            { label: 'None (Uncapped)', value: 'none' },
+            { label: 'Fixed INR', value: 'fixedInr' },
+            { label: 'Multiple of Base Cashback', value: 'multipleOfBaseCashback' },
+            { label: 'Percent of Credit Limit', value: 'percentOfCreditLimit' },
+          ],
+        },
+        { name: 'capValue', type: 'number', min: 0 },
+        { name: 'capGroup', type: 'text' },
+        {
+          name: 'capPeriod',
+          type: 'select',
+          options: [
+            { label: 'Statement Cycle', value: 'statement' },
+            { label: 'Calendar Month', value: 'calendarMonth' },
+            { label: 'Year', value: 'year' },
+          ],
+        },
+        { name: 'isBaseRate', type: 'checkbox', defaultValue: false },
+        { name: 'effectiveFrom', type: 'date', admin: { date: { pickerAppearance: 'dayOnly' } } },
+        { name: 'effectiveTo', type: 'date', admin: { date: { pickerAppearance: 'dayOnly' } } },
+        ...sourceFields,
+      ],
+    },
+
+    {
+      name: 'exclusions',
+      type: 'array',
+      fields: [
+        { name: 'label', type: 'text', required: true },
+        { name: 'mccCodes', type: 'text', hasMany: true },
+        { name: 'effectiveFrom', type: 'date', admin: { date: { pickerAppearance: 'dayOnly' } } },
+        ...sourceFields,
+      ],
+    },
+
+    {
+      name: 'charges',
+      type: 'array',
+      admin: { description: 'Rent, wallet load, fuel surcharge, forex markup, etc.' },
+      fields: [
+        { name: 'label', type: 'text', required: true },
+        { name: 'ratePercent', type: 'number', min: 0, max: 100 },
+        { name: 'flatInr', type: 'number', min: 0 },
+        { name: 'thresholdInr', type: 'number', min: 0 },
+        { name: 'gstPercent', type: 'number', min: 0, max: 100 },
+        ...sourceFields,
+      ],
+    },
+
+    {
+      name: 'eligibility',
       type: 'group',
       fields: [
-        { name: 'rewardPoints', type: 'text', defaultValue: 'Not available' },
-        { name: 'welcomeBenefits', type: 'text', defaultValue: 'Not available' },
-        { name: 'loungeAccess', type: 'text', defaultValue: 'Not available' },
-        { name: 'fuelSurchargeWaiver', type: 'text', defaultValue: 'Not available' },
-        { name: 'milestoneBenefits', type: 'text', defaultValue: 'Not available' },
-        { name: 'eligibility', type: 'text', defaultValue: 'Not available' },
-        { name: 'importantExclusions', type: 'textarea', defaultValue: 'Not available' },
+        {
+          type: 'row',
+          fields: [
+            { name: 'minAge', type: 'number', min: 18 },
+            { name: 'maxAge', type: 'number', min: 18 },
+            { name: 'minMonthlyIncomeInr', type: 'number', min: 0 },
+          ],
+        },
+        { name: 'inviteOnly', type: 'checkbox' },
+        { name: 'notes', type: 'textarea' },
+        ...sourceFields,
       ],
     },
+
+    {
+      name: 'otherFacts',
+      type: 'array',
+      admin: { description: 'Lounge access, welcome benefits, milestone benefits, redemption rules.' },
+      fields: [
+        { name: 'label', type: 'text', required: true },
+        { name: 'value', type: 'text', required: true },
+        ...sourceFields,
+      ],
+    },
+
     {
       name: 'officialProductUrl',
       type: 'text',
-      defaultValue: '',
+      validate: (val: unknown) => (!val || isValidHttpsUrl(val) ? true : 'Must be a valid https:// URL.'),
     },
     {
       name: 'officialMitcUrl',
       type: 'text',
-      defaultValue: '',
+      validate: (val: unknown) => (!val || isValidHttpsUrl(val) ? true : 'Must be a valid https:// URL.'),
     },
     {
       name: 'affiliateUrl',
       type: 'text',
-      defaultValue: '',
       admin: {
-        description: 'Admin-only managed affiliate URL (always rendered with rel="sponsored nofollow noopener").',
+        description: 'Admin-only write; readable only by admin and editor (hidden from public API).',
       },
+      validate: (val: unknown) => (!val || isValidHttpsUrl(val) ? true : 'Must be a valid https:// URL.'),
       access: {
+        read: isAdminOrEditorField,
         create: isAdminField,
         update: isAdminField,
       },
     },
     {
-      name: 'verifiedFacts',
-      type: 'array',
-      admin: {
-        description: 'Every published fact requires an official https:// sourceUrl and lastCheckedAt date.',
-      },
-      fields: [
-        { name: 'label', type: 'text', required: true },
-        { name: 'value', type: 'text', required: true },
-        { name: 'sourceUrl', type: 'text' },
-        { name: 'lastCheckedAt', type: 'text' },
-      ],
-    },
-    {
       name: 'lastCheckedAt',
-      type: 'text',
-      admin: { description: 'YYYY-MM-DD' },
-    },
-    {
-      name: 'verificationStatus',
-      type: 'select',
-      required: true,
-      defaultValue: 'UNVERIFIED',
-      options: [
-        { label: 'UNVERIFIED (Draft Only)', value: 'UNVERIFIED' },
-        { label: 'VERIFIED (Official MITC/KFS Backed)', value: 'VERIFIED' },
-      ],
-    },
-    {
-      name: 'status',
-      type: 'select',
-      required: true,
-      defaultValue: 'draft',
-      options: [
-        { label: 'Draft', value: 'draft' },
-        { label: 'Published', value: 'published' },
-      ],
+      type: 'date',
+      admin: { date: { pickerAppearance: 'dayOnly' } },
     },
     {
       name: 'seo',

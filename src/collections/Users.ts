@@ -3,12 +3,12 @@ import { isAdmin, isAdminField, isAdminOrSelf } from '../access/policies'
 
 export const Users: CollectionConfig = {
   slug: 'users',
+  timestamps: true,
   admin: {
     useAsTitle: 'email',
     defaultColumns: ['email', 'name', 'role', 'totpEnabled'],
   },
   auth: {
-    // Limit brute-force login attempts (5 failed tries -> 15-minute lockout)
     maxLoginAttempts: 5,
     lockTime: 15 * 60 * 1000,
     tokenExpiration: 7200,
@@ -60,6 +60,7 @@ export const Users: CollectionConfig = {
       hidden: true,
       access: {
         read: () => false,
+        create: () => false,
         update: () => false,
       },
     },

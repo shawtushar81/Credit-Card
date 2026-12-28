@@ -1,9 +1,10 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isAdminOrEditor, publishedOrStaff } from '../access/policies'
-import { isValidHttpsUrl } from '../lib/validation'
+import { isValidHttpsUrl, validateOfferCanPublish } from '../lib/validation'
 
 export const Offers: CollectionConfig = {
   slug: 'offers',
+  timestamps: true,
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'bankName', 'endsAt', 'status', 'lastCheckedAt'],
@@ -19,8 +20,15 @@ export const Offers: CollectionConfig = {
       ({ data, originalDoc }) => {
         if (!data) return data
         const merged = { ...(originalDoc || {}), ...data }
-        if (merged.status === 'published' && !isValidHttpsUrl(merged.officialSourceUrl)) {
-          throw new Error('Published offers require a valid official https:// source URL.')
+        const check = validateOfferCanPublish({
+          officialSourceUrl: merged.officialSourceUrl,
+          lastCheckedAt: merged.lastCheckedAt,
+          startsAt: merged.startsAt,
+          endsAt: merged.endsAt,
+          status: merged.status,
+        })
+        if (!check.valid) {
+          throw new Error(check.errors.join(' '))
         }
         return data
       },
@@ -30,17 +38,38 @@ export const Offers: CollectionConfig = {
     { name: 'bankName', type: 'text', required: true },
     { name: 'title', type: 'text', required: true },
     { name: 'description', type: 'textarea', required: true },
-    { name: 'conditions', type: 'textarea', defaultValue: 'Not available' },
+    { name: 'conditions', type: 'textarea' },
     {
       name: 'eligibleCards',
       type: 'relationship',
       relationTo: 'cards',
       hasMany: true,
     },
-    { name: 'officialSourceUrl', type: 'text', required: true },
-    { name: 'startsAt', type: 'text', required: true, admin: { description: 'YYYY-MM-DD' } },
-    { name: 'endsAt', type: 'text', required: true, admin: { description: 'YYYY-MM-DD' } },
-    { name: 'lastCheckedAt', type: 'text', required: true, admin: { description: 'YYYY-MM-DD' } },
+    {
+      name: 'officialSourceUrl',
+      type: 'text',
+      required: true,
+      validate: (val: unknown) => (isValidHttpsUrl(val) ? true : 'Official source URL must use https://.'),
+    },
+    {
+      name: 'startsAt',
+      type: 'date',
+      required: true,
+      admin: { date: { pickerAppearance: 'dayOnly' } },
+    },
+    {
+      name: 'endsAt',
+      type: 'date',
+      required: true,
+      index: true,
+      admin: { date: { pickerAppearance: 'dayOnly' } },
+    },
+    {
+      name: 'lastCheckedAt',
+      type: 'date',
+      required: true,
+      admin: { date: { pickerAppearance: 'dayOnly' } },
+    },
     {
       name: 'status',
       type: 'select',

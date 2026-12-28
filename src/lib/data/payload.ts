@@ -1,13 +1,13 @@
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import type { CardSummaryData } from '@/components/ui/CardShell'
+import type { CardSummaryData } from '@/components/cards/CardProductTile'
 
 export interface PublicOffer {
   id: string
   bankName: string
   title: string
   description: string
-  conditions?: string
+  conditions?: string | null
   officialSourceUrl: string
   startsAt: string
   endsAt: string
@@ -36,7 +36,9 @@ export const BRIEF_CATEGORIES = [
 ]
 
 function isConfiguredForDb(): boolean {
-  return Boolean(process.env.DATABASE_URL?.trim() && process.env.PAYLOAD_SECRET?.trim())
+  const url = process.env.DATABASE_URL?.trim() || ''
+  const secret = process.env.PAYLOAD_SECRET?.trim() || ''
+  return Boolean(url && !url.includes('<db_password>') && secret)
 }
 
 export async function getPublishedHomeData(): Promise<{
@@ -63,6 +65,7 @@ export async function getPublishedHomeData(): Promise<{
     const [cardsRes, offersRes, guidesRes] = await Promise.all([
       payload.find({
         collection: 'cards',
+        overrideAccess: false,
         where: {
           status: { equals: 'published' },
         },
@@ -71,6 +74,7 @@ export async function getPublishedHomeData(): Promise<{
       }),
       payload.find({
         collection: 'offers',
+        overrideAccess: false,
         where: {
           and: [{ status: { equals: 'published' } }, { endsAt: { greater_than_equal: todayIso } }],
         },
@@ -79,6 +83,7 @@ export async function getPublishedHomeData(): Promise<{
       }),
       payload.find({
         collection: 'guides',
+        overrideAccess: false,
         where: {
           status: { equals: 'published' },
         },
@@ -125,6 +130,7 @@ export async function searchPublishedContent(rawQuery: string): Promise<{
     const [cardsRes, guidesRes] = await Promise.all([
       payload.find({
         collection: 'cards',
+        overrideAccess: false,
         where: {
           and: [
             { status: { equals: 'published' } },
@@ -142,6 +148,7 @@ export async function searchPublishedContent(rawQuery: string): Promise<{
       }),
       payload.find({
         collection: 'guides',
+        overrideAccess: false,
         where: {
           and: [
             { status: { equals: 'published' } },

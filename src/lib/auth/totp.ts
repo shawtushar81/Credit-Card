@@ -3,11 +3,14 @@ import { generateSecret, generateURI, verifySync } from 'otplib'
 import QRCode from 'qrcode'
 
 function getEncryptionKey(): Buffer {
-  const raw = process.env.TOTP_ENCRYPTION_KEY || process.env.PAYLOAD_SECRET || ''
+  const raw = (process.env.TOTP_ENCRYPTION_KEY || process.env.PAYLOAD_SECRET || '').trim()
+  if (!raw) {
+    throw new Error('TOTP_ENCRYPTION_KEY or PAYLOAD_SECRET must be configured before encrypting or decrypting 2FA secrets.')
+  }
   if (/^[0-9a-fA-F]{64}$/.test(raw)) {
     return Buffer.from(raw, 'hex')
   }
-  return crypto.createHash('sha256').update(raw || 'fallback-dev-totp-key').digest()
+  return crypto.createHash('sha256').update(raw).digest()
 }
 
 export function createTotpSecret(): string {

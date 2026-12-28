@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
-import { CardProductTile } from '@/components/ui/CardShell'
-import { searchPublishedContent } from '@/lib/payloadData'
+import { CardProductTile } from '@/components/cards/CardProductTile'
+import { searchPublishedContent } from '@/lib/data/payload'
 
 export const dynamic = 'force-dynamic'
 

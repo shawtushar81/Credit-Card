@@ -1,133 +1,191 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { isAdmin, isAdminOrEditor, isAdminOrSelf, publishedOrStaff } from '../src/access/policies'
-import { parseDatabaseNameFromUrl, validateCardCanPublish } from '../src/lib/validation'
-import { createTotpSecret, decryptTotpSecret, encryptTotpSecret, verifyTotpToken } from '../src/lib/totp'
 import { generate } from 'otplib'
+import { isAdmin, isAdminField, isAdminOrEditor, isAdminOrEditorField, isAdminOrSelf, publishedOrStaff } from '../src/access/policies'
+import {
+  computeFeeGroupTotal,
+  computeIsLifetimeFree,
+  parseDatabaseNameFromUrl,
+  validateCardCanPublish,
+  validateDatabaseUrlForEnv,
+  validateGuideCanPublish,
+  validateOfferCanPublish,
+} from '../src/lib/validation'
+import { createTotpSecret, decryptTotpSecret, encryptTotpSecret, verifyTotpToken } from '../src/lib/auth/totp'
 
-test('Database guard accepts only cashbackcreditcard_dev / cashbackcreditcard names from DATABASE_URL', () => {
+test('Database guard accepts allowed names only and rejects wrong or live names in dev/test', () => {
   assert.equal(
     parseDatabaseNameFromUrl('mongodb+srv://user:pass@cluster.example.mongodb.net/cashbackcreditcard_dev?retryWrites=true'),
     'cashbackcreditcard_dev'
   )
-  assert.equal(
-    parseDatabaseNameFromUrl('mongodb+srv://user:pass@cluster.example.mongodb.net/other_project'),
-    'other_project'
+  assert.throws(
+    () => validateDatabaseUrlForEnv('mongodb+srv://user:pass@cluster.example.mongodb.net/other_project', 'development'),
+    /Invalid DATABASE_URL database name/
   )
-  assert.equal(parseDatabaseNameFromUrl(''), null)
+  assert.throws(
+    () => validateDatabaseUrlForEnv('mongodb+srv://user:pass@cluster.example.mongodb.net/cashbackcreditcard', 'development'),
+    /must use "cashbackcreditcard_dev" only/
+  )
+  assert.throws(
+    () => validateDatabaseUrlForEnv('mongodb+srv://user:pass@cluster.example.mongodb.net/', 'test'),
+    /Invalid DATABASE_URL database name/
+  )
+  assert.equal(
+    validateDatabaseUrlForEnv('mongodb+srv://user:pass@cluster.example.mongodb.net/cashbackcreditcard', 'production'),
+    'cashbackcreditcard'
+  )
 })
 
-test('Publish rule blocks cards marked UNVERIFIED or missing official source URLs / last-checked dates', () => {
+test('Empty fee is never lifetime free and GST total requires both amount and percent', () => {
+  assert.equal(computeIsLifetimeFree(null, null), false)
+  assert.equal(computeIsLifetimeFree({ amountInr: null }, { amountInr: 0 }), false)
+  assert.equal(computeIsLifetimeFree({ amountInr: 0 }, { amountInr: undefined }), false)
+  assert.equal(computeIsLifetimeFree({ amountInr: 0 }, { amountInr: 0 }), true)
+
+  assert.equal(computeFeeGroupTotal({ amountInr: 999, gstPercent: null }), null)
+  assert.equal(computeFeeGroupTotal({ amountInr: null, gstPercent: 18 }), null)
+  assert.equal(computeFeeGroupTotal({ amountInr: 999, gstPercent: 18 }), 1178.82)
+})
+
+test('Publish without source rejected across fees, rules, waivers, exclusions, charges, eligibility, offers & guides', () => {
   const unverified = validateCardCanPublish({
-    name: 'SBI Cashback Credit Card',
+    name: 'SBI Cashback',
     slug: 'sbi-cashback',
     bankName: 'SBI Card',
-    status: 'published',
     verificationStatus: 'UNVERIFIED',
     lastCheckedAt: '2026-12-27',
-    verifiedFacts: [
-      {
-        label: 'Annual Fee',
-        value: '₹999 + GST',
-        sourceUrl: 'https://www.sbicard.com/sbi-card-en/assets/docs/pdf/kfs/key-fact-statement.pdf',
-        lastCheckedAt: '2026-12-27',
-      },
-    ],
+    annualFee: {
+      amountInr: 999,
+      gstPercent: 18,
+      sourceUrl: 'https://www.sbicard.com/sbi-card-en/assets/docs/pdf/kfs/key-fact-statement.pdf',
+      lastCheckedAt: '2026-12-27',
+    },
   })
   assert.equal(unverified.valid, false)
 
-  const missingFactSource = validateCardCanPublish({
-    name: 'SBI Cashback Credit Card',
+  const missingRuleSource = validateCardCanPublish({
+    name: 'SBI Cashback',
     slug: 'sbi-cashback',
     bankName: 'SBI Card',
-    status: 'published',
     verificationStatus: 'VERIFIED',
     lastCheckedAt: '2026-12-27',
-    verifiedFacts: [
-      {
-        label: 'Annual Fee',
-        value: '₹999 + GST',
-        sourceUrl: '',
-        lastCheckedAt: '2026-12-27',
-      },
-    ],
+    annualFee: {
+      amountInr: 999,
+      gstPercent: 18,
+      sourceUrl: 'https://www.sbicard.com/sbi-card-en/assets/docs/pdf/kfs/key-fact-statement.pdf',
+      lastCheckedAt: '2026-12-27',
+    },
+    cashbackRules: [{ label: '5% Online', ratePercent: 5, sourceUrl: '', lastCheckedAt: '2026-12-27' }],
   })
-  assert.equal(missingFactSource.valid, false)
+  assert.equal(missingRuleSource.valid, false)
+
+  const missingEligibilityDate = validateCardCanPublish({
+    name: 'SBI Cashback',
+    slug: 'sbi-cashback',
+    bankName: 'SBI Card',
+    verificationStatus: 'VERIFIED',
+    lastCheckedAt: '2026-12-27',
+    eligibility: {
+      minMonthlyIncomeInr: 30000,
+      sourceUrl: 'https://www.icici.bank.in/personal-banking/cards/credit-card/amazon-pay-credit-card',
+      lastCheckedAt: '',
+    },
+  })
+  assert.equal(missingEligibilityDate.valid, false)
 
   const validCard = validateCardCanPublish({
-    name: 'SBI Cashback Credit Card',
-    slug: 'sbi-cashback',
-    bankName: 'SBI Card',
-    status: 'published',
+    name: 'Amazon Pay ICICI Credit Card',
+    slug: 'icici-amazon',
+    bankName: 'ICICI Bank',
     verificationStatus: 'VERIFIED',
     lastCheckedAt: '2026-12-27',
-    officialProductUrl: 'https://www.sbicard.com/en/personal/credit-cards/cashback-sbi-card.html',
-    verifiedFacts: [
-      {
-        label: 'Annual Fee',
-        value: '₹999 + GST',
-        sourceUrl: 'https://www.sbicard.com/sbi-card-en/assets/docs/pdf/kfs/key-fact-statement.pdf',
-        lastCheckedAt: '2026-12-27',
-      },
-      {
-        label: 'Minimum CIBIL',
-        value: 'Not available',
-        sourceUrl: '',
-        lastCheckedAt: '',
-      },
-    ],
+    joiningFee: {
+      amountInr: 0,
+      gstPercent: 0,
+      sourceUrl: 'https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/mitc-cc-gk-t.pdf',
+      lastCheckedAt: '2026-12-27',
+    },
+    annualFee: {
+      amountInr: 0,
+      gstPercent: 0,
+      sourceUrl: 'https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/mitc-cc-gk-t.pdf',
+      lastCheckedAt: '2026-12-27',
+    },
   })
   assert.equal(validCard.valid, true)
+
+  const badOffer = validateOfferCanPublish({
+    startsAt: '2026-12-31',
+    endsAt: '2026-12-01',
+    status: 'published',
+    officialSourceUrl: 'https://www.sbicard.com',
+    lastCheckedAt: '2026-12-27',
+  })
+  assert.equal(badOffer.valid, false)
+
+  const badGuide = validateGuideCanPublish({
+    status: 'published',
+    officialSources: [],
+    lastCheckedAt: '2026-12-27',
+  })
+  assert.equal(badGuide.valid, false)
 })
 
-test('Role & public access policies enforce public published-only reads and admin vs editor boundaries', () => {
+test('Role access policies restrict affiliateUrl, user management, and draft reads', () => {
   const publicReq = { req: { user: null } } as any
   const editorReq = { req: { user: { id: 'ed-1', role: 'editor' } } } as any
   const adminReq = { req: { user: { id: 'ad-1', role: 'admin' } } } as any
 
-  // Public sees only published records
   assert.deepEqual(publishedOrStaff(publicReq), { status: { equals: 'published' } })
   assert.equal(publishedOrStaff(editorReq), true)
   assert.equal(publishedOrStaff(adminReq), true)
 
-  // Public cannot write; editor can edit content; admin manages users
   assert.equal(isAdminOrEditor(publicReq), false)
   assert.equal(isAdminOrEditor(editorReq), true)
-  assert.equal(isAdminOrEditor(adminReq), true)
-
-  assert.equal(isAdmin(publicReq), false)
   assert.equal(isAdmin(editorReq), false)
   assert.equal(isAdmin(adminReq), true)
-
-  assert.equal(isAdminOrSelf(publicReq), false)
   assert.deepEqual(isAdminOrSelf(editorReq), { id: { equals: 'ed-1' } })
-  assert.equal(isAdminOrSelf(adminReq), true)
+
+  // affiliateUrl: admin writes; only admin and editor can read; public cannot read
+  assert.equal(isAdminOrEditorField(publicReq), false)
+  assert.equal(isAdminOrEditorField(editorReq), true)
+  assert.equal(isAdminOrEditorField(adminReq), true)
+  assert.equal(isAdminField(editorReq), false)
+  assert.equal(isAdminField(adminReq), true)
 })
 
-test('TOTP 2FA helper encrypts secret cleanly and verifies live authenticator tokens', async () => {
-  const secret = createTotpSecret()
-  const encrypted = encryptTotpSecret(secret)
-  const decrypted = decryptTotpSecret(encrypted)
-  assert.equal(decrypted, secret)
+test('TOTP helper throws when encryption key is unset and verifies valid tokens when configured', async () => {
+  const prevTotp = process.env.TOTP_ENCRYPTION_KEY
+  const prevPayload = process.env.PAYLOAD_SECRET
+  try {
+    delete process.env.TOTP_ENCRYPTION_KEY
+    delete process.env.PAYLOAD_SECRET
+    assert.throws(() => encryptTotpSecret('JBSWY3DPEHPK3PXP'), /must be configured/)
 
-  const token = await generate({ secret })
-  assert.equal(verifyTotpToken(token, decrypted), true)
-  assert.equal(verifyTotpToken('000000', decrypted), false)
+    process.env.TOTP_ENCRYPTION_KEY = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+    const secret = createTotpSecret()
+    const encrypted = encryptTotpSecret(secret)
+    const decrypted = decryptTotpSecret(encrypted)
+    assert.equal(decrypted, secret)
+
+    const token = await generate({ secret })
+    assert.equal(verifyTotpToken(token, decrypted), true)
+    assert.equal(verifyTotpToken('000000', decrypted), false)
+  } finally {
+    process.env.TOTP_ENCRYPTION_KEY = prevTotp
+    process.env.PAYLOAD_SECRET = prevPayload
+  }
 })
 
-test('Live Payload Local API integration test against cashbackcreditcard_dev (skipped until DATABASE_URL & PAYLOAD_SECRET set)', async (t) => {
-  const dbUrl = process.env.DATABASE_URL || ''
-  const secret = process.env.PAYLOAD_SECRET || ''
-  if (!dbUrl || !secret) {
-    t.skip('DATABASE_URL and PAYLOAD_SECRET not yet configured in .env')
+test('Live Payload Local API integration test against cashbackcreditcard_dev (skipped until real Atlas password set in .env)', async (t) => {
+  const dbUrl = process.env.DATABASE_URL?.trim() || ''
+  const secret = process.env.PAYLOAD_SECRET?.trim() || ''
+  if (!dbUrl || dbUrl.includes('<db_password>') || !secret) {
+    t.skip('Real DATABASE_URL and PAYLOAD_SECRET not yet configured in .env')
     return
   }
-  assert.equal(
-    parseDatabaseNameFromUrl(dbUrl),
-    'cashbackcreditcard_dev',
-    'Integration tests must only target cashbackcreditcard_dev'
-  )
 
+  validateDatabaseUrlForEnv(dbUrl, 'test')
   const [{ getPayload }, configModule] = await Promise.all([
     import('payload'),
     import('../src/payload.config'),

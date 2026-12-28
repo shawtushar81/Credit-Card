@@ -23,9 +23,14 @@ export const isAdminField: FieldAccess = ({ req: { user } }) => {
   return Boolean(user && (user as { role?: string }).role === 'admin')
 }
 
+export const isAdminOrEditorField: FieldAccess = ({ req: { user } }) => {
+  const role = (user as { role?: string } | null)?.role
+  return role === 'admin' || role === 'editor'
+}
+
 /**
- * Public unauthenticated visitors only see documents with status === 'published'.
- * Authenticated admins & editors can inspect drafts and UNVERIFIED cards.
+ * Public unauthenticated visitors read ONLY documents with status === 'published'.
+ * Authenticated admins & editors read drafts and UNVERIFIED cards.
  */
 export const publishedOrStaff: Access = ({ req: { user } }) => {
   const role = (user as { role?: string } | null)?.role

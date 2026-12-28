@@ -1,8 +1,10 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isAdminOrEditor, publishedOrStaff } from '../access/policies'
+import { isValidHttpsUrl, validateGuideCanPublish } from '../lib/validation'
 
 export const Guides: CollectionConfig = {
   slug: 'guides',
+  timestamps: true,
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'status', 'lastCheckedAt'],
@@ -13,9 +15,26 @@ export const Guides: CollectionConfig = {
     update: isAdminOrEditor,
     delete: isAdmin,
   },
+  hooks: {
+    beforeValidate: [
+      ({ data, originalDoc }) => {
+        if (!data) return data
+        const merged = { ...(originalDoc || {}), ...data }
+        const check = validateGuideCanPublish({
+          officialSources: merged.officialSources,
+          lastCheckedAt: merged.lastCheckedAt,
+          status: merged.status,
+        })
+        if (!check.valid) {
+          throw new Error(check.errors.join(' '))
+        }
+        return data
+      },
+    ],
+  },
   fields: [
     { name: 'title', type: 'text', required: true },
-    { name: 'slug', type: 'text', required: true, unique: true },
+    { name: 'slug', type: 'text', required: true, unique: true, index: true },
     {
       name: 'category',
       type: 'select',
@@ -45,10 +64,26 @@ export const Guides: CollectionConfig = {
       type: 'array',
       fields: [
         { name: 'label', type: 'text', required: true },
-        { name: 'url', type: 'text', required: true },
+        {
+          name: 'url',
+          type: 'text',
+          required: true,
+          validate: (val: unknown) => (isValidHttpsUrl(val) ? true : 'Official source URL must use https://.'),
+        },
       ],
     },
-    { name: 'lastCheckedAt', type: 'text', required: true, admin: { description: 'YYYY-MM-DD' } },
+    {
+      name: 'relatedCards',
+      type: 'relationship',
+      relationTo: 'cards',
+      hasMany: true,
+    },
+    {
+      name: 'lastCheckedAt',
+      type: 'date',
+      required: true,
+      admin: { date: { pickerAppearance: 'dayOnly' } },
+    },
     {
       name: 'status',
       type: 'select',

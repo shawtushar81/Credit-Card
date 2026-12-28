@@ -3,7 +3,7 @@ import { Footer } from '@/components/layout/Footer'
 import { Button } from '@/components/ui/Button'
 import { FormField, SelectInput, TextInput } from '@/components/ui/FormFields'
 import { DataTable } from '@/components/ui/DataTable'
-import { NeutralCardVisual } from '@/components/ui/CardShell'
+import { NeutralCardVisual } from '@/components/ui/NeutralCardVisual'
 
 const COLOR_TOKENS = [
   { name: 'Primary Navy', hex: '#101D35', usage: 'Primary buttons, navigation, headings' },

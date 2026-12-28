@@ -5,13 +5,13 @@ import { isValidHttpsUrl } from '../lib/validation'
 
 export const Media: CollectionConfig = {
   slug: 'media',
+  timestamps: true,
   admin: {
     useAsTitle: 'alt',
     defaultColumns: ['alt', 'licensedBy', 'licenseCheckedAt'],
   },
   upload: {
     staticDir: path.resolve(process.cwd(), 'public/uploads'),
-    // Block SVG / script payloads; raster images only
     mimeTypes: ['image/png', 'image/jpeg', 'image/webp'],
   },
   access: {
@@ -52,10 +52,12 @@ export const Media: CollectionConfig = {
     },
     {
       name: 'licenseCheckedAt',
-      type: 'text',
+      type: 'date',
       required: true,
       admin: {
-        description: 'YYYY-MM-DD',
+        date: {
+          pickerAppearance: 'dayOnly',
+        },
       },
     },
   ],

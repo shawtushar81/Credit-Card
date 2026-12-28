@@ -2,6 +2,7 @@
   "name": "cashbackcreditcard-store",
   "version": "3.0.0",
   "private": true,
+  "type": "module",
   "description": "Cashback Credit Card (cashbackcreditcard.store) — Next.js + Payload CMS + MongoDB Atlas platform.",
   "scripts": {
     "dev": "next dev",
@@ -10,8 +11,9 @@
     "typecheck": "tsc --noEmit",
     "payload": "payload",
     "generate:types": "payload generate:types",
-    "import:drafts": "tsx scripts/import-cards-from-js.ts",
-    "test:rules": "tsx --test tests/payload-rules.test.ts"
+    "generate:importmap": "payload generate:importmap",
+    "import:drafts": "tsx --env-file=.env scripts/import-cards-from-js.ts",
+    "test:rules": "tsx --env-file=.env --test tests/payload-rules.test.ts"
   },
   "dependencies": {
     "@fontsource/inter": "^5.2.5",
