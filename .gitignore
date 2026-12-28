@@ -3,10 +3,7 @@ node_modules/
 .env
 .env.*
 !.env.example
-public/uploads/*
-!public/uploads/.gitkeep
 coverage/
 *.log
 .DS_Store
-src/payload-types.ts
 tsconfig.tsbuildinfo

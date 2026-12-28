@@ -1,0 +1,278 @@
+import type { CreditCard } from '@/types'
+
+const KFS_URL = 'https://www.sbicard.com/sbi-card-en/assets/docs/pdf/kfs/key-fact-statement.pdf'
+const REVISION_2026_URL = 'https://www.sbicard.com/sbi-card-en/assets/docs/pdf/cashback-revised.pdf'
+const REVISION_2023_URL = 'https://www.sbicard.com/sbi-card-en/assets/docs/pdf/tnc/tnc-Cashback-Card-Revision.pdf'
+const EKIT_URL = 'https://www.sbicard.com/sbi-card-en/assets/docs/pdf/ekit-tncs/cashback-tnc-ekit.pdf'
+const PRODUCT_URL = 'https://www.sbicard.com/en/personal/credit-cards/cashback-sbi-card.html'
+const CHECKED = '2026-12-27'
+
+export const sbiCashbackCard: CreditCard = {
+  id: 'sbi-cashback',
+  slug: 'sbi-cashback',
+  name: 'CASHBACK SBI Card',
+  bank: 'SBI Card',
+  categories: ['cashback', 'shopping'],
+  networks: ['Visa'],
+  cardImage: null,
+  cardImageAlt: null,
+  headlineBenefit: '5% Online Cashback • 1% Offline Cashback (Capped per Cycle)',
+  summary:
+    'Earns 5% cashback on eligible online spends and 1% on eligible offline POS spends, each capped at ₹2,000 per statement cycle (w.e.f. 1 April 2026). Cashback auto-credits within 2 working days of statement generation.',
+  joiningFee: {
+    amountInr: 999,
+    gstPercent: 18,
+    gstTotalInr: 1178.82,
+    sourceUrl: KFS_URL,
+    lastCheckedAt: CHECKED,
+  },
+  annualFee: {
+    amountInr: 999,
+    gstPercent: 18,
+    gstTotalInr: 1178.82,
+    sourceUrl: KFS_URL,
+    lastCheckedAt: CHECKED,
+  },
+  waivers: [
+    {
+      appliesTo: 'renewal',
+      spendInr: 200000,
+      periodDays: 365,
+      periodNote: 'Preceding membership year',
+      note: 'Renewal fee waived on annual spends of ₹2,00,000 or more in the preceding year.',
+      sourceUrl: KFS_URL,
+      lastCheckedAt: CHECKED,
+    },
+  ],
+  cashbackRules: [
+    {
+      label: 'Online Spends',
+      ratePercent: 5,
+      channel: 'online',
+      capType: 'fixedInr',
+      capValue: 2000,
+      capPeriod: 'statement',
+      capNote: 'Max ₹2,000 per statement cycle (effective 1 April 2026).',
+      effectiveFrom: '2026-04-01',
+      calculatorBucket: 'online',
+      sourceUrl: REVISION_2026_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Offline (POS at Merchant Outlets)',
+      ratePercent: 1,
+      channel: 'offline',
+      capType: 'fixedInr',
+      capValue: 2000,
+      capPeriod: 'statement',
+      capNote: 'Max ₹2,000 per statement cycle (effective 1 April 2026). Combined cycle max: ₹4,000.',
+      isBaseRate: true,
+      effectiveFrom: '2026-04-01',
+      calculatorBucket: 'offline',
+      sourceUrl: REVISION_2026_URL,
+      lastCheckedAt: CHECKED,
+    },
+  ],
+  exclusions: [
+    {
+      label: 'Digital Gaming Platforms / Merchants',
+      mccCodes: ['7993', '7994', '5816'],
+      effectiveFrom: '2026-04-01',
+      sourceUrl: REVISION_2026_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Tolls & FASTag',
+      mccCodes: ['4784'],
+      effectiveFrom: '2026-04-01',
+      sourceUrl: REVISION_2026_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Government-related Transactions',
+      mccCodes: ['9222', '9311', '9402'],
+      effectiveFrom: '2026-04-01',
+      sourceUrl: REVISION_2026_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Utilities (Electricity, Water, Telecom, Gas)',
+      mccCodes: ['4814', '4816', '4899', '4900', '9399'],
+      effectiveFrom: '2023-05-01',
+      sourceUrl: REVISION_2023_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'School & Educational Services',
+      mccCodes: ['5111', '5192', '5942', '5943', '8211', '8220', '8241', '8244', '8249', '8299', '8351'],
+      effectiveFrom: '2023-05-01',
+      sourceUrl: REVISION_2023_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Insurance Services',
+      mccCodes: ['5960', '6300', '6381'],
+      effectiveFrom: '2023-05-01',
+      sourceUrl: REVISION_2023_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Jewelry',
+      mccCodes: ['5051', '5094', '5944', '7631'],
+      effectiveFrom: '2023-05-01',
+      sourceUrl: REVISION_2023_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Card, Gift, Novelty & Souvenir Shops (Gift Cards)',
+      mccCodes: ['5947'],
+      effectiveFrom: '2023-05-01',
+      sourceUrl: REVISION_2023_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Member Financial Institutions / Quasi Cash',
+      mccCodes: ['6011', '6012', '6051'],
+      effectiveFrom: '2023-05-01',
+      sourceUrl: REVISION_2023_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Railways',
+      mccCodes: ['4011', '4112'],
+      effectiveFrom: '2023-05-01',
+      sourceUrl: REVISION_2023_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Fuel',
+      mccCodes: ['5172', '5541', '5542', '5983'],
+      effectiveFrom: '2023-05-01',
+      sourceUrl: REVISION_2023_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Rent Payments',
+      mccCodes: ['6513'],
+      sourceUrl: KFS_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Wallet Loads',
+      mccCodes: ['6540', '6541'],
+      sourceUrl: KFS_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Merchant EMI & Flexipay EMI',
+      note: 'All EMI transactions excluded from cashback.',
+      sourceUrl: EKIT_URL,
+      lastCheckedAt: CHECKED,
+    },
+  ],
+  charges: [
+    {
+      label: 'Rent Payment Processing Fee',
+      flatInr: 199,
+      gstPercent: 18,
+      note: '₹199 + 18% GST (₹234.82) per rent transaction.',
+      sourceUrl: KFS_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Wallet Load Fee',
+      ratePercent: 1,
+      thresholdInr: 1000,
+      gstPercent: 18,
+      note: '1% + 18% GST on wallet load transactions above ₹1,000 (w.e.f. 1 Nov 2025).',
+      sourceUrl: KFS_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Utility Spend Fee',
+      ratePercent: 1,
+      thresholdInr: 50000,
+      gstPercent: 18,
+      note: '1% + 18% GST on total utility spends if cycle total exceeds ₹50,000.',
+      sourceUrl: KFS_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Education via Third-Party Apps Fee',
+      ratePercent: 1,
+      gstPercent: 18,
+      note: '1% + 18% GST on education payments via third-party apps; direct school/college website or POS has no fee.',
+      sourceUrl: KFS_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Fuel Spend Fee (above ₹50,000/cycle)',
+      ratePercent: 1,
+      thresholdInr: 50000,
+      gstPercent: 18,
+      note: '1% + 18% GST on total fuel spends if cycle fuel exceeds ₹50,000 (w.e.f. 1 Dec 2026).',
+      sourceUrl: KFS_URL,
+      lastCheckedAt: CHECKED,
+    },
+  ],
+  // Eligibility criteria load via JS on SBI product page and were not in KFS/e-Kit PDFs.
+  eligibility: null,
+  otherFacts: [
+    {
+      label: 'Cashback Credit Timing',
+      value: 'Auto-credited to card account within 2 working days of statement generation date.',
+      sourceUrl: EKIT_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Fuel Surcharge Waiver',
+      value: '1% waiver on fuel transactions of ₹500–₹3,000, capped at ₹100 per statement cycle.',
+      sourceUrl: EKIT_URL,
+      lastCheckedAt: CHECKED,
+    },
+  ],
+  pros: [
+    '5% cashback across eligible online merchants (capped at ₹2,000 per statement cycle).',
+    '1% cashback on eligible offline POS spends (separate ₹2,000 cycle cap).',
+    'Cashback auto-credits directly within 2 working days of statement generation.',
+    'Renewal fee waived on ₹2,00,000 or more annual spend in the preceding year.',
+  ],
+  cons: [
+    'Broad MCC exclusion list (utilities, rent, insurance, fuel, education, gift cards, gaming, tolls, govt).',
+    'No separate uncapped tier once ₹2,000 online / ₹2,000 offline cycle caps are reached.',
+    'Extra 1% + GST fees apply to large wallet loads (> ₹1,000), utilities (> ₹50,000/cycle), and third-party education payments.',
+  ],
+  faqs: [
+    {
+      question: 'What is the monthly cashback cap on CASHBACK SBI Card?',
+      answer:
+        'Effective 1 April 2026, online cashback is capped at ₹2,000 per statement cycle and offline POS cashback is capped at ₹2,000 per statement cycle (₹4,000 combined max per cycle).',
+      sourceUrl: REVISION_2026_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      question: 'How much is the renewal fee and how is it waived?',
+      answer:
+        'The renewal fee is ₹999 + 18% GST (₹1,178.82). It is waived when annual spends reach ₹2,00,000 or more in the preceding membership year.',
+      sourceUrl: KFS_URL,
+      lastCheckedAt: CHECKED,
+    },
+  ],
+  officialUrl: PRODUCT_URL,
+  officialMitcUrl: KFS_URL,
+  affiliateUrl: '',
+  officialSources: [
+    { label: 'SBI Card Key Fact Statement (SI02112026)', url: KFS_URL, effectiveDate: '2026-11-02', checkedAt: CHECKED },
+    { label: 'SBI Card Revision Notice (w.e.f. 1 Apr 2026)', url: REVISION_2026_URL, effectiveDate: '2026-04-01', checkedAt: CHECKED },
+    { label: 'SBI Card MCC Revision T&Cs (w.e.f. 1 May 2023)', url: REVISION_2023_URL, effectiveDate: '2023-05-01', checkedAt: CHECKED },
+    { label: 'CASHBACK SBI Card e-Kit T&Cs', url: EKIT_URL, checkedAt: CHECKED },
+  ],
+  lastVerifiedAt: CHECKED,
+  verificationStatus: 'VERIFIED',
+  status: 'published',
+  seo: {
+    title: 'CASHBACK SBI Card — Fees, 5% Cashback Cap & Exclusions | Cashback Credit Card',
+    description:
+      'Verified CASHBACK SBI Card fees (₹999 + 18% GST), ₹2,000 online and ₹2,000 offline cycle caps, ₹2 Lakh waiver rule, and official MCC exclusions.',
+  },
+}

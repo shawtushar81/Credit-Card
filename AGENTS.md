@@ -2,8 +2,8 @@
 
 **Project:** Cashback Credit Card (`cashbackcreditcard.store`) — Indian card discovery site.  
 **References:** `docs/card-verification.md` holds official card verification tables. `docs/growth-plan.md` is background, not verified fact. Where either conflicts with these rules, these rules win.  
-**Stack:** Next.js, Payload CMS with `@payloadcms/db-mongodb`, MongoDB Atlas, TypeScript, server-rendered pages, minimal client JavaScript. Must run as a Node.js web app on Hostinger. Check current Payload docs for supported Node and Next.js versions.  
-**Database:** Existing MongoDB Atlas cluster shared with other projects. Use only the database named in `DATABASE_URL` (`cashbackcreditcard_dev` locally, `cashbackcreditcard` live). Never list, read, change, or drop any other database. Never change cluster settings or users. Keep secrets in `.env` (gitignored) and never print them.
+**Stack:** Frontend-only Next.js, React, TypeScript, Tailwind CSS, server-rendered / statically generated pages backed by local files under `content/`, minimal client JavaScript. Must run cleanly as a Node.js web app on Hostinger. Check current Next.js docs for supported Node versions.
+**Content:** Maintain cards in `content/cards/`, guides in `content/guides/` (Markdown), and offers in `content/offers/offers.ts`. No database, CMS, or backend authentication is used. Keep any optional public env vars in `.env` (gitignored) and never commit secrets.
 
 ## Rules
 
