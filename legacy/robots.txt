@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /go/
-Disallow: /admin/
-
-Sitemap: https://cashbackcreditcard.store/sitemap.xml

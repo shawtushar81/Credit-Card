@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isAdminOrEditor, publishedOrStaff } from '../access/policies'
 import { isValidHttpsUrl, validateGuideCanPublish } from '../lib/validation'
+import { seoField } from './shared/sourceFields'
 
 export const Guides: CollectionConfig = {
   slug: 'guides',
@@ -81,8 +82,10 @@ export const Guides: CollectionConfig = {
     {
       name: 'lastCheckedAt',
       type: 'date',
-      required: true,
-      admin: { date: { pickerAppearance: 'dayOnly' } },
+      admin: {
+        date: { pickerAppearance: 'dayOnly' },
+        description: 'Required before publishing.',
+      },
     },
     {
       name: 'status',
@@ -94,14 +97,6 @@ export const Guides: CollectionConfig = {
         { label: 'Published', value: 'published' },
       ],
     },
-    {
-      name: 'seo',
-      type: 'group',
-      fields: [
-        { name: 'title', type: 'text' },
-        { name: 'description', type: 'textarea' },
-        { name: 'canonicalUrl', type: 'text' },
-      ],
-    },
+    seoField,
   ],
 }

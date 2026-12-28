@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { CardProductTile } from '@/components/cards/CardProductTile'
+import { DataErrorBanner } from '@/components/ui/DataErrorBanner'
 import { searchPublishedContent } from '@/lib/data/payload'
 
 export const dynamic = 'force-dynamic'
@@ -24,7 +25,7 @@ export default async function SearchPage({
               Search Credit Cards &amp; Guides
             </h1>
             <p className="text-sm text-[#687386] bg-[#FFFFFF] mt-1.5">
-              Searches only verified published cards and guides stored in Payload.
+              Search verified credit cards and educational guides by bank, feature, or topic.
             </p>
           </div>
 
@@ -48,10 +49,8 @@ export default async function SearchPage({
             </button>
           </form>
 
-          {!result.dbConnected ? (
-            <div className="border border-[#E5E8ED] rounded-xl p-6 text-sm text-[#687386] bg-[#FFFFFF]">
-              Database connection is not configured yet. Once <code>DATABASE_URL</code> and <code>PAYLOAD_SECRET</code> are set and verified content is published, results will appear here.
-            </div>
+          {result.dbStatus !== 'ok' ? (
+            <DataErrorBanner status={result.dbStatus} />
           ) : result.query.length > 0 && result.cards.length === 0 && result.guides.length === 0 ? (
             <div className="border border-[#E5E8ED] rounded-xl p-6 text-sm text-[#687386] bg-[#FFFFFF]">
               No published credit cards or guides matched &quot;<strong className="text-[#172033]">{result.query}</strong>&quot;.

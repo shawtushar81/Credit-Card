@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { generate } from 'otplib'
 import { isAdmin, isAdminField, isAdminOrEditor, isAdminOrEditorField, isAdminOrSelf, publishedOrStaff } from '../src/access/policies'
+import { Users } from '../src/collections/Users'
+import { formatDisplayDate, formatInrAmount } from '../src/lib/format'
 import {
   computeFeeGroupTotal,
   computeIsLifetimeFree,
+  isValidHttpsUrl,
   parseDatabaseNameFromUrl,
   validateCardCanPublish,
   validateDatabaseUrlForEnv,
   validateGuideCanPublish,
-  validateOfferCanPublish,
 } from '../src/lib/validation'
-import { createTotpSecret, decryptTotpSecret, encryptTotpSecret, verifyTotpToken } from '../src/lib/auth/totp'
 
 test('Database guard accepts allowed names only and rejects wrong or live names in dev/test', () => {
   assert.equal(
@@ -36,6 +36,19 @@ test('Database guard accepts allowed names only and rejects wrong or live names 
   )
 })
 
+test('Date formatting outputs DD MMM YYYY or Not available and INR helper handles missing numbers', () => {
+  assert.equal(formatDisplayDate('2026-12-28'), '28 Dec 2026')
+  assert.equal(formatDisplayDate('2026-01-05T10:00:00.000Z'), '05 Jan 2026')
+  assert.equal(formatDisplayDate(''), 'Not available')
+  assert.equal(formatDisplayDate(null), 'Not available')
+  assert.equal(formatDisplayDate('invalid-date'), 'Not available')
+
+  assert.equal(formatInrAmount(999), '₹999')
+  assert.equal(formatInrAmount(0), '₹0')
+  assert.equal(formatInrAmount(null), 'Not available')
+  assert.equal(formatInrAmount(undefined), 'Not available')
+})
+
 test('Empty fee is never lifetime free and GST total requires both amount and percent', () => {
   assert.equal(computeIsLifetimeFree(null, null), false)
   assert.equal(computeIsLifetimeFree({ amountInr: null }, { amountInr: 0 }), false)
@@ -47,7 +60,15 @@ test('Empty fee is never lifetime free and GST total requires both amount and pe
   assert.equal(computeFeeGroupTotal({ amountInr: 999, gstPercent: 18 }), 1178.82)
 })
 
-test('Publish without source rejected across fees, rules, waivers, exclusions, charges, eligibility, offers & guides', () => {
+test('URL validation accepts https only and rejects http, javascript, or malformed schemes', () => {
+  assert.equal(isValidHttpsUrl('https://www.sbicard.com/'), true)
+  assert.equal(isValidHttpsUrl('http://localhost:3000'), false)
+  assert.equal(isValidHttpsUrl('javascript:alert(1)'), false)
+  assert.equal(isValidHttpsUrl('not-a-url'), false)
+  assert.equal(isValidHttpsUrl(''), false)
+})
+
+test('Publish without source rejected across fees, rules, waivers, exclusions, charges, eligibility & guides', () => {
   const unverified = validateCardCanPublish({
     name: 'SBI Cashback',
     slug: 'sbi-cashback',
@@ -114,21 +135,43 @@ test('Publish without source rejected across fees, rules, waivers, exclusions, c
   })
   assert.equal(validCard.valid, true)
 
-  const badOffer = validateOfferCanPublish({
-    startsAt: '2026-12-31',
-    endsAt: '2026-12-01',
-    status: 'published',
-    officialSourceUrl: 'https://www.sbicard.com',
-    lastCheckedAt: '2026-12-27',
-  })
-  assert.equal(badOffer.valid, false)
-
   const badGuide = validateGuideCanPublish({
     status: 'published',
     officialSources: [],
     lastCheckedAt: '2026-12-27',
   })
   assert.equal(badGuide.valid, false)
+})
+
+test('Users collection promotes only the first account to admin and defaults subsequent users to editor', async () => {
+  const roleField = Users.fields.find((field) => 'name' in field && field.name === 'role')
+  assert.ok(roleField && 'defaultValue' in roleField)
+  assert.equal(roleField.defaultValue, 'editor')
+
+  const beforeChangeHook = Users.hooks?.beforeChange?.[0]
+  assert.ok(typeof beforeChangeHook === 'function')
+
+  const firstUserData = await beforeChangeHook({
+    data: { email: 'first@example.com', name: 'Owner', role: 'editor' },
+    operation: 'create',
+    req: {
+      payload: {
+        count: async () => ({ totalDocs: 0 }),
+      },
+    } as any,
+  } as any)
+  assert.equal(firstUserData.role, 'admin')
+
+  const secondUserData = await beforeChangeHook({
+    data: { email: 'second@example.com', name: 'Editor', role: 'editor' },
+    operation: 'create',
+    req: {
+      payload: {
+        count: async () => ({ totalDocs: 1 }),
+      },
+    } as any,
+  } as any)
+  assert.equal(secondUserData.role, 'editor')
 })
 
 test('Role access policies restrict affiliateUrl, user management, and draft reads', () => {
@@ -152,29 +195,6 @@ test('Role access policies restrict affiliateUrl, user management, and draft rea
   assert.equal(isAdminOrEditorField(adminReq), true)
   assert.equal(isAdminField(editorReq), false)
   assert.equal(isAdminField(adminReq), true)
-})
-
-test('TOTP helper throws when encryption key is unset and verifies valid tokens when configured', async () => {
-  const prevTotp = process.env.TOTP_ENCRYPTION_KEY
-  const prevPayload = process.env.PAYLOAD_SECRET
-  try {
-    delete process.env.TOTP_ENCRYPTION_KEY
-    delete process.env.PAYLOAD_SECRET
-    assert.throws(() => encryptTotpSecret('JBSWY3DPEHPK3PXP'), /must be configured/)
-
-    process.env.TOTP_ENCRYPTION_KEY = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
-    const secret = createTotpSecret()
-    const encrypted = encryptTotpSecret(secret)
-    const decrypted = decryptTotpSecret(encrypted)
-    assert.equal(decrypted, secret)
-
-    const token = await generate({ secret })
-    assert.equal(verifyTotpToken(token, decrypted), true)
-    assert.equal(verifyTotpToken('000000', decrypted), false)
-  } finally {
-    process.env.TOTP_ENCRYPTION_KEY = prevTotp
-    process.env.PAYLOAD_SECRET = prevPayload
-  }
 })
 
 test('Live Payload Local API integration test against cashbackcreditcard_dev (skipped until real Atlas password set in .env)', async (t) => {

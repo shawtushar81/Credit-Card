@@ -17,21 +17,6 @@ const sizeClasses: Record<ButtonSize, string> = {
   lg: 'px-5 py-3 text-sm',
 }
 
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: ButtonVariant
-  size?: ButtonSize
-}
-
-export function Button({ variant = 'primary', size = 'md', className = '', type = 'button', ...props }: ButtonProps) {
-  return (
-    <button
-      type={type}
-      className={`inline-flex items-center justify-center rounded-md font-semibold transition cursor-pointer ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
-      {...props}
-    />
-  )
-}
-
 interface ButtonLinkProps {
   href: string
   children: React.ReactNode

@@ -8,7 +8,6 @@ import sharp from 'sharp'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Cards } from './collections/Cards'
-import { Offers } from './collections/Offers'
 import { Guides } from './collections/Guides'
 import { validateDatabaseUrlForEnv } from './lib/validation'
 
@@ -27,7 +26,10 @@ export default buildConfig({
       titleSuffix: '— Cashback Credit Card Admin',
     },
   },
-  collections: [Users, Media, Cards, Offers, Guides],
+  graphQL: {
+    disable: true,
+  },
+  collections: [Users, Media, Cards, Guides],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET?.trim() || 'build-placeholder-secret-replace-in-env',
   typescript: {

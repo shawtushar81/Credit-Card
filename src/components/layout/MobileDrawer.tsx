@@ -6,11 +6,9 @@ import { useEffect, useRef, useState } from 'react'
 const MOBILE_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/cards', label: 'Credit Cards' },
-  { href: '/compare', label: 'Compare Cards' },
-  { href: '/best', label: 'Best Cards' },
-  { href: '/offers', label: 'Offers' },
   { href: '/guides', label: 'Guides' },
-  { href: '/design-system', label: 'Design System' },
+  { href: '/about', label: 'About Us' },
+  { href: '/contact', label: 'Contact' },
 ]
 
 export function MobileDrawer({ currentPath }: { currentPath: string }) {
@@ -105,7 +103,7 @@ export function MobileDrawer({ currentPath }: { currentPath: string }) {
 
           <nav aria-label="Mobile links" className="flex flex-col space-y-1 text-base font-medium text-[#172033]">
             {MOBILE_LINKS.map((item) => {
-              const active = currentPath === item.href
+              const active = item.href === '/' ? currentPath === '/' : currentPath.startsWith(item.href)
               return (
                 <Link
                   key={item.href}
@@ -120,11 +118,11 @@ export function MobileDrawer({ currentPath }: { currentPath: string }) {
               )
             })}
             <Link
-              href="/#card-finder"
+              href="/cards"
               onClick={() => setOpen(false)}
               className="mt-4 py-3 px-4 rounded-md bg-[#101D35] text-[#FFFFFF] text-center text-sm font-semibold"
             >
-              Find Your Card
+              Explore Credit Cards
             </Link>
           </nav>
         </div>

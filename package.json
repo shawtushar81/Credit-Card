@@ -12,7 +12,6 @@
     "payload": "payload",
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
-    "import:drafts": "tsx --env-file=.env scripts/import-cards-from-js.ts",
     "test:rules": "tsx --env-file=.env --test tests/payload-rules.test.ts"
   },
   "dependencies": {
@@ -23,9 +22,7 @@
     "@payloadcms/richtext-lexical": "3.97.0",
     "graphql": "^16.8.1",
     "next": "16.5.3",
-    "otplib": "^13.6.0",
     "payload": "3.97.0",
-    "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "^0.34.1"
@@ -33,7 +30,6 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.4",
     "@types/node": "^22.13.10",
-    "@types/qrcode": "^1.5.5",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
     "tailwindcss": "^4.1.4",

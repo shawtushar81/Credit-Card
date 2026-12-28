@@ -4,10 +4,8 @@ import { MobileDrawer } from './MobileDrawer'
 const DESKTOP_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/cards', label: 'Credit Cards' },
-  { href: '/compare', label: 'Compare Cards' },
-  { href: '/best', label: 'Best Cards' },
-  { href: '/offers', label: 'Offers' },
   { href: '/guides', label: 'Guides' },
+  { href: '/about', label: 'About' },
 ]
 
 export function Navbar({ currentPath = '/' }: { currentPath?: string }) {
@@ -16,7 +14,7 @@ export function Navbar({ currentPath = '/' }: { currentPath?: string }) {
       <div className="bg-[#101D35] text-[#FFFFFF] text-xs py-2 px-4">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <span className="text-slate-100">
-            Educational credit card comparison backed by official issuer MITC &amp; KFS sources.
+            Educational credit card information backed by official issuer documents.
           </span>
           <Link href="/affiliate-disclosure" className="underline text-slate-100 hover:text-[#FFFFFF] shrink-0">
             Affiliate Disclosure
@@ -46,7 +44,7 @@ export function Navbar({ currentPath = '/' }: { currentPath?: string }) {
           </div>
         </Link>
 
-        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-5 text-sm font-medium text-[#172033] shrink-0">
+        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#172033] shrink-0">
           {DESKTOP_LINKS.map((item) => {
             const active = item.href === '/' ? currentPath === '/' : currentPath.startsWith(item.href)
             return (
@@ -71,7 +69,7 @@ export function Navbar({ currentPath = '/' }: { currentPath?: string }) {
               type="search"
               name="q"
               placeholder="Search cards..."
-              className="w-40 xl:w-48 pl-3 pr-8 py-1.5 text-xs rounded-md border border-[#E5E8ED] bg-[#FFFFFF] text-[#172033] placeholder:text-[#687386]"
+              className="w-44 xl:w-52 pl-3 pr-8 py-1.5 text-xs rounded-md border border-[#E5E8ED] bg-[#FFFFFF] text-[#172033] placeholder:text-[#687386]"
             />
             <button
               type="submit"
@@ -86,10 +84,10 @@ export function Navbar({ currentPath = '/' }: { currentPath?: string }) {
           </form>
 
           <Link
-            href="/#card-finder"
+            href="/cards"
             className="px-4 py-2 rounded-md bg-[#101D35] hover:bg-[#192B49] text-[#FFFFFF] text-xs font-semibold transition whitespace-nowrap"
           >
-            Find Your Card
+            Browse Cards
           </Link>
         </nav>
 

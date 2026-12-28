@@ -14,7 +14,7 @@ export function CategoryGridSection({ visibleCategories }: { visibleCategories: 
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <h2 className="font-heading font-bold text-2xl text-[#101D35] mb-2">Explore by Category</h2>
         <p className="text-sm text-[#172033] mb-6">
-          Categories without verified published cards stay hidden automatically.
+          Browse credit cards grouped by primary spending category.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {visibleCategories.map((cat) => (

@@ -1,7 +1,14 @@
 import Link from 'next/link'
 import { CardProductTile, type CardSummaryData } from '@/components/cards/CardProductTile'
+import { DataErrorBanner } from '@/components/ui/DataErrorBanner'
 
-export function PopularCardsSection({ cards }: { cards: CardSummaryData[] }) {
+export function PopularCardsSection({
+  cards,
+  dbStatus,
+}: {
+  cards: CardSummaryData[]
+  dbStatus: 'ok' | 'unconfigured' | 'error'
+}) {
   return (
     <section className="bg-[#FFFFFF] border-b border-[#E5E8ED] py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -9,7 +16,7 @@ export function PopularCardsSection({ cards }: { cards: CardSummaryData[] }) {
           <div>
             <h2 className="font-heading font-bold text-2xl text-[#101D35]">Popular Credit Cards</h2>
             <p className="text-sm text-[#687386] bg-[#FFFFFF] mt-1">
-              Only cards whose facts carry official issuer URLs and last-checked dates appear here.
+              Every listed card carries official bank source links and checked dates.
             </p>
           </div>
           <Link href="/cards" className="text-sm font-semibold text-[#101D35] underline">
@@ -17,13 +24,15 @@ export function PopularCardsSection({ cards }: { cards: CardSummaryData[] }) {
           </Link>
         </div>
 
-        {cards.length === 0 ? (
+        {dbStatus !== 'ok' ? (
+          <DataErrorBanner status={dbStatus} />
+        ) : cards.length === 0 ? (
           <div className="border border-[#E5E8ED] rounded-xl bg-[#FFFFFF] p-8 text-center space-y-2">
             <p className="text-sm font-semibold text-[#172033]">
-              No verified credit cards are published yet.
+              No credit cards are published yet.
             </p>
             <p className="text-xs text-[#687386] bg-[#FFFFFF] max-w-xl mx-auto">
-              Draft cards remain hidden from public pages until every shown fee, cap, and exclusion is linked to an official bank source URL and checked date in Payload Admin.
+              Verified cards will appear here once their fees, caps, and exclusions are reviewed against official issuer terms.
             </p>
           </div>
         ) : (

@@ -21,7 +21,7 @@ export function Footer() {
             </span>
           </div>
           <p className="text-xs text-slate-300 leading-relaxed max-w-md">
-            Independent Indian credit card discovery and comparison platform. Cashback Credit Card is not a bank, lender, or financial institution and does not guarantee card approval or credit limits.
+            Independent Indian credit card discovery platform. Cashback Credit Card is not a bank, lender, or financial institution and does not guarantee card approval or credit limits.
           </p>
           <p className="text-xs text-slate-300">
             We never ask for or collect card numbers, CVV, OTPs, banking passwords, PAN, or Aadhaar.
@@ -29,7 +29,7 @@ export function Footer() {
         </div>
 
         <div className="md:col-span-3 space-y-2 text-xs">
-          <h2 className="font-heading font-bold text-sm text-[#FFFFFF] mb-2">Platform</h2>
+          <h2 className="font-heading font-bold text-sm text-[#FFFFFF] mb-2">Explore</h2>
           <ul className="space-y-1 text-slate-200">
             <li>
               <Link href="/cards" className="inline-block py-1.5 hover:underline">
@@ -37,18 +37,8 @@ export function Footer() {
               </Link>
             </li>
             <li>
-              <Link href="/compare" className="inline-block py-1.5 hover:underline">
-                Compare Cards
-              </Link>
-            </li>
-            <li>
               <Link href="/guides" className="inline-block py-1.5 hover:underline">
                 Financial Guides
-              </Link>
-            </li>
-            <li>
-              <Link href="/offers" className="inline-block py-1.5 hover:underline">
-                Offers
               </Link>
             </li>
             <li>

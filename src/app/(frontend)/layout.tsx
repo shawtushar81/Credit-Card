@@ -13,6 +13,9 @@ export const metadata: Metadata = {
   title: 'Cashback Credit Card — Compare India\'s Credit Cards',
   description:
     'Explore, compare, and understand verified Indian credit cards, joining & annual fees with 18% GST, monthly caps, and exclusions.',
+  icons: {
+    icon: '/images/logo.png',
+  },
 }
 
 export default function FrontendLayout({ children }: { children: React.ReactNode }) {

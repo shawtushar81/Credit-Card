@@ -12,7 +12,8 @@ import {
   isValidHttpsUrl,
   validateCardCanPublish,
 } from '../lib/validation'
-import { sourceFields } from './shared/sourceFields'
+import { CARD_CATEGORIES } from '../lib/constants'
+import { seoField, sourceFields } from './shared/sourceFields'
 
 function createFeeGroup(name: 'joiningFee' | 'annualFee', label: string): Field {
   return {
@@ -68,14 +69,14 @@ export const Cards: CollectionConfig = {
         if (!data) return data
         const merged = { ...(originalDoc || {}), ...data }
 
-        // Compute GST totals ONLY when both amountInr and gstPercent exist
-        if (merged.joiningFee) {
+        // Recompute GST totals only when a fee group is included in this write
+        if ('joiningFee' in data && data.joiningFee) {
           data.joiningFee = {
             ...merged.joiningFee,
             gstTotalInr: computeFeeGroupTotal(merged.joiningFee),
           }
         }
-        if (merged.annualFee) {
+        if ('annualFee' in data && data.annualFee) {
           data.annualFee = {
             ...merged.annualFee,
             gstTotalInr: computeFeeGroupTotal(merged.annualFee),
@@ -172,16 +173,7 @@ export const Cards: CollectionConfig = {
       name: 'categories',
       type: 'select',
       hasMany: true,
-      options: [
-        { label: 'Cashback Cards', value: 'cashback' },
-        { label: 'Lifetime Free Cards', value: 'lifetime-free' },
-        { label: 'Shopping Cards', value: 'shopping' },
-        { label: 'Travel Cards', value: 'travel' },
-        { label: 'Fuel Cards', value: 'fuel' },
-        { label: 'Dining Cards', value: 'dining' },
-        { label: 'Premium Cards', value: 'premium' },
-        { label: 'Beginner Cards', value: 'beginner' },
-      ],
+      options: CARD_CATEGORIES.map((cat) => ({ label: cat.name, value: cat.slug })),
     },
     {
       name: 'cardImage',
@@ -368,14 +360,6 @@ export const Cards: CollectionConfig = {
       type: 'date',
       admin: { date: { pickerAppearance: 'dayOnly' } },
     },
-    {
-      name: 'seo',
-      type: 'group',
-      fields: [
-        { name: 'title', type: 'text' },
-        { name: 'description', type: 'textarea' },
-        { name: 'canonicalUrl', type: 'text' },
-      ],
-    },
+    seoField,
   ],
 }

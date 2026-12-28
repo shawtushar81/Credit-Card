@@ -127,7 +127,6 @@ export interface CardPublishInput {
 }
 
 /**
- * Part 3 Rule 2:
  * Publishing a card requires verificationStatus === 'VERIFIED', card-level lastCheckedAt,
  * and an https:// sourceUrl + lastCheckedAt on EVERY filled fee, waiver, cashback rule,
  * exclusion, charge, eligibility block, and other fact.
@@ -213,32 +212,6 @@ export function validateCardCanPublish(card: CardPublishInput): { valid: boolean
     errors.push('At least one verified fee, rule, waiver, exclusion, charge, eligibility, or fact block is required before publishing.')
   }
 
-  return { valid: errors.length === 0, errors }
-}
-
-export function validateOfferCanPublish(offer: {
-  officialSourceUrl?: string | null
-  lastCheckedAt?: string | Date | null
-  startsAt?: string | Date | null
-  endsAt?: string | Date | null
-  status?: string | null
-}): { valid: boolean; errors: string[] } {
-  const errors: string[] = []
-  if (offer.startsAt && offer.endsAt) {
-    const startMs = new Date(offer.startsAt).getTime()
-    const endMs = new Date(offer.endsAt).getTime()
-    if (!Number.isNaN(startMs) && !Number.isNaN(endMs) && endMs < startMs) {
-      errors.push('Offer endsAt date cannot be earlier than startsAt date.')
-    }
-  }
-  if (offer.status === 'published') {
-    if (!isValidHttpsUrl(offer.officialSourceUrl)) {
-      errors.push('Published offers require a valid https:// officialSourceUrl.')
-    }
-    if (!isValidIsoDate(offer.lastCheckedAt)) {
-      errors.push('Published offers require a valid lastCheckedAt date.')
-    }
-  }
   return { valid: errors.length === 0, errors }
 }
 

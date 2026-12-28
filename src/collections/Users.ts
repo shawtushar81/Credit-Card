@@ -6,7 +6,7 @@ export const Users: CollectionConfig = {
   timestamps: true,
   admin: {
     useAsTitle: 'email',
-    defaultColumns: ['email', 'name', 'role', 'totpEnabled'],
+    defaultColumns: ['email', 'name', 'role'],
   },
   auth: {
     maxLoginAttempts: 5,
@@ -22,6 +22,22 @@ export const Users: CollectionConfig = {
     create: isAdmin,
     update: isAdminOrSelf,
     delete: isAdmin,
+  },
+  hooks: {
+    beforeChange: [
+      async ({ data, operation, req }) => {
+        if (operation === 'create' && req?.payload) {
+          const { totalDocs } = await req.payload.count({
+            collection: 'users',
+            req,
+          })
+          if (totalDocs === 0) {
+            data.role = 'admin'
+          }
+        }
+        return data
+      },
+    ],
   },
   fields: [
     {
@@ -41,27 +57,6 @@ export const Users: CollectionConfig = {
       access: {
         create: isAdminField,
         update: isAdminField,
-      },
-    },
-    {
-      name: 'totpEnabled',
-      type: 'checkbox',
-      defaultValue: false,
-      admin: {
-        description: 'Proposed 2FA flag — enabled after authenticator QR verification.',
-      },
-      access: {
-        update: isAdminField,
-      },
-    },
-    {
-      name: 'totpSecretEncrypted',
-      type: 'text',
-      hidden: true,
-      access: {
-        read: () => false,
-        create: () => false,
-        update: () => false,
       },
     },
   ],
