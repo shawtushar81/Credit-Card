@@ -3,7 +3,7 @@
   "version": "4.0.0",
   "private": true,
   "type": "module",
-  "description": "Cashback Credit Card (cashbackcreditcard.store) — Frontend-only Next.js Indian credit card discovery, comparison, and educational platform.",
+  "description": "Cashback Credit Card (cashbackcreditcard.in) — Frontend-only Next.js Indian credit card discovery, comparison, and educational platform.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

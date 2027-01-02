@@ -14,8 +14,8 @@ export const amazonPayIciciCard: CreditCard = {
   bank: 'ICICI Bank',
   categories: ['lifetime-free', 'cashback', 'shopping', 'beginner'],
   networks: ['Visa'],
-  cardImage: null,
-  cardImageAlt: null,
+  cardImage: '/images/cards/amazon-pay-icici.png',
+  cardImageAlt: 'Amazon Pay ICICI Bank Credit Card visual',
   headlineBenefit: '5% Amazon (Prime) • 3% Non-Prime • 2% Partners • 1% Others (Uncapped)',
   summary:
     'Lifetime free card (₹0 joining and ₹0 annual fee) offering uncapped cashback as Amazon Pay balance: 5% on Amazon.in for Prime members, 3% for non-Prime, 2% across 100+ Amazon Pay partner merchants, and 1% on other eligible spends. Forex markup is 1.99% + 18% GST.',
@@ -117,6 +117,12 @@ export const amazonPayIciciCard: CreditCard = {
       sourceUrl: TNC_URL,
       lastCheckedAt: CHECKED,
     },
+    {
+      label: 'Airport Lounge Access',
+      value: 'Not included — Amazon Pay ICICI Bank Credit Card does not carry complimentary domestic or international airport lounge access.',
+      sourceUrl: PRODUCT_URL,
+      lastCheckedAt: '2027-01-02',
+    },
   ],
   pros: [
     '₹0 joining and ₹0 annual fee (lifetime free).',
@@ -125,6 +131,7 @@ export const amazonPayIciciCard: CreditCard = {
   ],
   cons: [
     'Rewards are credited as Amazon Pay balance rather than statement cash.',
+    'No complimentary domestic or international airport lounge access.',
     'Invite-only application via the Amazon app.',
     'International, education, and outside-Amazon utility spends earn 0% rewards (w.e.f. 11 Oct 2025).',
   ],
@@ -135,6 +142,13 @@ export const amazonPayIciciCard: CreditCard = {
         'Yes. Per ICICI Bank MITC (Section 1, checked 2026-12-27), both the joining fee and annual renewal fee are NIL (₹0).',
       sourceUrl: MITC_URL,
       lastCheckedAt: CHECKED,
+    },
+    {
+      question: 'Does Amazon Pay ICICI Credit Card offer airport lounge access?',
+      answer:
+        'No. Amazon Pay ICICI Bank Credit Card does not include complimentary domestic or international airport lounge access under ICICI Bank\'s card features and lounge access terms (checked 2027-01-02). It is structured as a lifetime-free cashback card rather than a travel/lounge card.',
+      sourceUrl: PRODUCT_URL,
+      lastCheckedAt: '2027-01-02',
     },
     {
       question: 'Do international spends earn cashback?',

@@ -1,24 +1,89 @@
 @import "tailwindcss";
 
+@theme inline {
+  /* Minimal Swiss Design Palette */
+  --color-ink: #111827;
+  --color-paper: #F4F3EF;
+  --color-surface: #FFFFFF;
+  --color-subtle: #EAE8E1;
+  --color-gold: #D9BC80;
+  --color-gold-text: #7A602B;
+  --color-sage: #89958D;
+  --color-sage-text: #2F4A3E;
+  --color-mist: #D9DEE5;
+  --color-mist-strong: #B8C1CE;
+  --color-secondary: #4B5563;
+  --color-muted: #687386;
+
+  /* Semantic Status (Honest Warnings / Verified Gains) */
+  --color-warn-text: #9A3412;
+  --color-warn-wash: #FFF6ED;
+  --color-warn-border: #F4D2B5;
+  --color-positive-text: #2F4A3E;
+  --color-positive-wash: #EEF2EF;
+
+  /* Typography */
+  --font-display: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Sharp Swiss Geometry */
+  --radius-swiss: 2px;
+}
+
 :root {
-  --brand-navy: #101D35;
-  --brand-gold: #C7A45C;
-  --bg-primary: #FFFFFF;
-  --text-primary: #172033;
+  /* Surfaces */
+  --bg-paper: #F4F3EF;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EAE8E1;
+  --bg-ink: #111827;
+
+  /* Ink & Copy (WCAG 2.2 AA verified) */
+  --ink-primary: #111827;
+  --ink-secondary: #4B5563; /* 6.81:1 on #F4F3EF, 7.56:1 on #FFFFFF */
+  --ink-muted: #687386;     /* 4.79:1 on #FFFFFF only — never use on #F4F3EF */
+
+  /* Restrained Swiss Accents */
+  --accent-gold: #D9BC80;      /* Decorative only on light; 9.68:1 on #111827 */
+  --accent-gold-text: #7A602B; /* 5.94:1 on #FFFFFF, 5.35:1 on #F4F3EF */
+  --accent-sage: #89958D;      /* Decorative borders/fills only (3.11:1 on #FFFFFF) */
+  --accent-sage-text: #2F4A3E; /* 9.68:1 on #FFFFFF, 8.72:1 on #F4F3EF */
+  --accent-sage-wash: #EEF2EF;
+
+  /* Warnings & Exclusions */
+  --warn-text: #9A3412;        /* 6.84:1 on #FFF6ED */
+  --warn-wash: #FFF6ED;
+  --warn-border: #F4D2B5;
+
+  /* Hairlines & Structure */
+  --border-mist: #D9DEE5;
+  --border-strong: #B8C1CE;
+  --border-ink: #111827;
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+
+  /* Motion */
+  --ease-swiss: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 260ms;
 }
 
 @layer base {
   html {
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    color: var(--text-primary);
-    background-color: var(--bg-primary);
+    color: var(--ink-primary);
+    background-color: var(--bg-paper);
     scroll-behavior: smooth;
     overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
+    background-color: var(--bg-paper);
+    color: var(--ink-primary);
+    line-height: 1.6;
     overflow-x: clip;
   }
 
@@ -28,7 +93,13 @@
 
   h1, h2, h3, h4, .font-heading {
     font-family: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
+    color: inherit;
+  }
+
+  ::selection {
+    background-color: var(--ink-primary);
+    color: var(--bg-paper);
   }
 
   a:focus-visible,
@@ -36,7 +107,7 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid var(--brand-navy);
+    outline: 2px solid var(--ink-primary);
     outline-offset: 2px;
   }
 }
@@ -45,9 +116,126 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Gold accent is strictly non-text decorative rule/border per AGENTS.md Rule 5 */
+/* Swiss Grid & Editorial Typography Utilities */
+.swiss-container {
+  width: 100%;
+  max-width: 1360px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .swiss-container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .swiss-container {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+
+.swiss-display {
+  font-family: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+}
+
+.swiss-index {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1;
+}
+
+.swiss-label {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.swiss-rule {
+  border-top: 1px solid var(--border-mist);
+}
+
+.swiss-rule-ink {
+  border-top: 1px solid var(--border-ink);
+}
+
+.swiss-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--ink-primary);
+  color: #FFFFFF;
+  border: 1px solid var(--ink-primary);
+  border-radius: var(--radius-xs);
+  font-weight: 600;
+  transition: background-color var(--duration-fast) var(--ease-swiss),
+    color var(--duration-fast) var(--ease-swiss),
+    transform var(--duration-fast) var(--ease-swiss);
+}
+
+.swiss-btn-primary:hover {
+  background-color: #1F2937;
+}
+
+.swiss-btn-primary:active {
+  transform: translateY(1px);
+}
+
+.swiss-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: transparent;
+  color: var(--ink-primary);
+  border: 1px solid var(--ink-primary);
+  border-radius: var(--radius-xs);
+  font-weight: 600;
+  transition: background-color var(--duration-fast) var(--ease-swiss),
+    color var(--duration-fast) var(--ease-swiss),
+    transform var(--duration-fast) var(--ease-swiss);
+}
+
+.swiss-btn-secondary:hover {
+  background-color: var(--ink-primary);
+  color: #FFFFFF;
+}
+
+.swiss-btn-secondary:active {
+  transform: translateY(1px);
+}
+
+.ledger-stamp {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--border-mist);
+  background-color: var(--bg-surface);
+  color: var(--accent-gold-text);
+  border-radius: var(--radius-none);
+  padding: 0.25rem 0.5rem;
+}
+
+/* Champagne gold is strictly non-text decorative rule/border on light surfaces */
 .gold-accent-rule {
-  border-top: 2px solid var(--brand-gold);
+  border-top: 2px solid var(--accent-gold);
 }
 
 @media (prefers-reduced-motion: reduce) {

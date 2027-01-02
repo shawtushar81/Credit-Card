@@ -1,4 +1,4 @@
-# Manual Content Management Guide (`cashbackcreditcard.store`)
+# Manual Content Management Guide (`cashbackcreditcard.in`)
 
 This site is **100% frontend-only** — there is no database, no admin panel, and no backend API. All content lives in `content/` inside the repository.
 

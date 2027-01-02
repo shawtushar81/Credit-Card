@@ -12,8 +12,8 @@ export const swiggyBlckHdfcCard: CreditCard = {
   bank: 'HDFC Bank',
   categories: ['cashback', 'dining', 'shopping'],
   networks: ['Mastercard'],
-  cardImage: null,
-  cardImageAlt: null,
+  cardImage: '/images/cards/swiggy-blck-hdfc.png',
+  cardImageAlt: 'Swiggy BLCK HDFC Bank Credit Card visual',
   headlineBenefit: '10% Swiggy • 5% Select Online • 1% Others (Separate Cycle Caps)',
   summary:
     'Co-branded HDFC Bank card offering 10% cashback on Swiggy Food, Instamart & Dineout (min ₹249), 5% on select online MCCs/brands (min ₹100), and 1% on other eligible spends (min ₹100). Joining fee is waived on ₹75,000 spend in 90 days; no ₹2,00,000 renewal waiver applies to BLCK.',

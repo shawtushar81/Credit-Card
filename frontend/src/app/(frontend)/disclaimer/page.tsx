@@ -3,16 +3,21 @@ import Link from 'next/link'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
+import { JsonLd } from '@/components/ui/JsonLd'
+import { buildBreadcrumbJsonLd, buildPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Disclaimer — Cashback Credit Card',
   description:
-    'Financial, educational, and issuer independence disclaimer for Cashback Credit Card (cashbackcreditcard.store).',
-}
+    'Financial, educational, and issuer independence disclaimer for Cashback Credit Card (cashbackcreditcard.in).',
+  path: '/disclaimer',
+})
 
 export default function DisclaimerPage() {
+  const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Disclaimer' }]
   return (
     <>
+      <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
       <Navbar currentPath="/disclaimer" />
       <main id="main-content" className="flex-1 bg-[#FFFFFF] py-10">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
@@ -23,16 +28,16 @@ export default function DisclaimerPage() {
             ]}
           />
 
-          <header className="space-y-3 border-b border-[#E5E8ED] pb-6">
-            <h1 className="font-heading font-extrabold text-3xl text-[#101D35]">Disclaimer</h1>
-            <p className="text-sm text-[#687386] bg-[#FFFFFF] leading-relaxed">
+          <header className="space-y-3 border-b border-[#D9DEE5] pb-6">
+            <h1 className="font-heading font-extrabold text-3xl text-[#111827]">Disclaimer</h1>
+            <p className="text-sm text-[#4B5563] bg-[#FFFFFF] leading-relaxed">
               Important disclosures regarding financial education, credit card terms, and issuer independence.
             </p>
           </header>
 
-          <section className="space-y-4 text-sm text-[#172033] leading-relaxed">
+          <section className="space-y-4 text-sm text-[#4B5563] leading-relaxed">
             <div>
-              <h2 className="font-heading font-bold text-xl text-[#101D35] mb-1">
+              <h2 className="font-heading font-bold text-xl text-[#111827] mb-1">
                 Educational Content — Not Financial Advice
               </h2>
               <p>
@@ -41,7 +46,7 @@ export default function DisclaimerPage() {
             </div>
 
             <div>
-              <h2 className="font-heading font-bold text-xl text-[#101D35] mb-1">
+              <h2 className="font-heading font-bold text-xl text-[#111827] mb-1">
                 Not a Bank, Lender, or Card Issuer
               </h2>
               <p>
@@ -50,7 +55,7 @@ export default function DisclaimerPage() {
             </div>
 
             <div>
-              <h2 className="font-heading font-bold text-xl text-[#101D35] mb-1">
+              <h2 className="font-heading font-bold text-xl text-[#111827] mb-1">
                 Verify Current Terms on Official Bank Websites
               </h2>
               <p>
@@ -59,13 +64,13 @@ export default function DisclaimerPage() {
             </div>
           </section>
 
-          <p className="text-xs text-[#687386] bg-[#FFFFFF]">
+          <p className="text-xs text-[#4B5563] bg-[#FFFFFF]">
             See also:{' '}
-            <Link href="/affiliate-disclosure" className="text-[#101D35] underline">
+            <Link href="/affiliate-disclosure" className="text-[#111827] underline">
               Affiliate Disclosure
             </Link>{' '}
             &middot;{' '}
-            <Link href="/terms" className="text-[#101D35] underline">
+            <Link href="/terms" className="text-[#111827] underline">
               Terms and Conditions
             </Link>
           </p>

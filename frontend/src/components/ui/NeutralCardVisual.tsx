@@ -1,4 +1,6 @@
-import React from 'react'
+'use client'
+
+import { useState } from 'react'
 
 export interface NeutralCardVisualProps {
   cardName: string
@@ -7,30 +9,77 @@ export interface NeutralCardVisualProps {
   feeLabel?: string
   imageUrl?: string | null
   imageAlt?: string | null
+  compact?: boolean
+  priority?: boolean
+}
+
+function getStudioPlate(bankName: string): { bg: string; border: string; bar: string; badge: string; label: string; sub: string } {
+  const b = bankName.toLowerCase()
+  if (b.includes('sbi') || b.includes('amazon')) {
+    return {
+      bg: 'bg-[#2F4A3E]',
+      border: 'border-[#2F4A3E]',
+      bar: 'bg-[#D9BC80]',
+      badge: 'bg-[#111827] text-[#D9BC80] border-[#D9BC80]/40',
+      label: 'text-[#FFFFFF]',
+      sub: 'text-[#EEF2EF]',
+    }
+  }
+  if (b.includes('hdfc') || b.includes('axis')) {
+    return {
+      bg: 'bg-[#111827]',
+      border: 'border-[#111827]',
+      bar: 'bg-[#D9BC80]',
+      badge: 'bg-[#2F4A3E] text-[#FFFFFF] border-[#D9BC80]/35',
+      label: 'text-[#FFFFFF]',
+      sub: 'text-[#F4F3EF]/80',
+    }
+  }
+  return {
+    bg: 'bg-[#EEF2EF]',
+    border: 'border-[#2F4A3E]/25',
+    bar: 'bg-[#2F4A3E]',
+    badge: 'bg-[#FFFFFF] text-[#2F4A3E] border-[#2F4A3E]/25',
+    label: 'text-[#111827]',
+    sub: 'text-[#2F4A3E]',
+  }
 }
 
 /**
- * Displays licensed card artwork only when provided; otherwise renders a neutral placeholder
- * with the card name and no bank logos (AGENTS.md Rule 2).
+ * Neutral ISO 7810 ID-1 (1.586:1) Studio card plate:
+ * - Renders authorized artwork when `imageUrl` is provided.
+ * - Otherwise displays a crisp, trademark-safe flat editorial plate (zero fake logos).
  */
 export function NeutralCardVisual({
   cardName,
   bankName,
   cardType = 'Credit Card',
-  feeLabel = 'See MITC',
+  feeLabel,
   imageUrl,
   imageAlt,
+  compact = false,
+  priority = false,
 }: NeutralCardVisualProps) {
-  if (imageUrl) {
+  const [failed, setFailed] = useState(false)
+  const theme = getStudioPlate(bankName)
+
+  if (imageUrl && !failed) {
     return (
-      <div className="w-full h-36 rounded-lg border border-[#E5E8ED] bg-[#F5F6F8] p-3 flex items-center justify-center">
+      <div
+        className={`relative w-full aspect-[1.586/1] flex items-center justify-center ${
+          compact ? 'max-h-32' : ''
+        }`}
+      >
         <img
           src={imageUrl}
-          alt={imageAlt || `${cardName} card artwork`}
-          width={320}
-          height={180}
-          loading="lazy"
-          className="max-h-full max-w-full object-contain"
+          alt={imageAlt || `${cardName} issued by ${bankName}`}
+          width={1200}
+          height={711}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding={priority ? 'sync' : 'async'}
+          fetchPriority={priority ? 'high' : undefined}
+          onError={() => setFailed(true)}
+          className="h-full w-full object-contain drop-shadow-[0_12px_22px_rgba(17,24,39,0.18)]"
         />
       </div>
     )
@@ -39,28 +88,32 @@ export function NeutralCardVisual({
   return (
     <div
       role="img"
-      aria-label={`Neutral placeholder for ${cardName}`}
-      className="w-full h-36 rounded-lg bg-[#101D35] border border-[#192B49] p-4 flex flex-col justify-between text-[#FFFFFF] gold-accent-rule"
+      aria-label={`Neutral card preview for ${cardName}`}
+      className={`relative w-full ${
+        compact ? 'h-24 p-3.5' : 'aspect-[1.586/1] max-h-44 p-4 sm:p-5'
+      } rounded-md ${theme.bg} border ${theme.border} overflow-hidden flex flex-col justify-between`}
     >
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-200 truncate">
+      <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-[3px] ${theme.bar}`} />
+
+      <div className="relative z-10 flex items-center justify-between gap-2 pt-0.5">
+        <span className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.12em] truncate ${theme.sub}`}>
           {bankName}
         </span>
-        <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-[#192B49] text-slate-100 border border-slate-600 shrink-0">
+        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded border shrink-0 ${theme.badge}`}>
           {cardType}
         </span>
       </div>
-      <div className="flex items-center justify-between gap-3">
-        <div
-          aria-hidden="true"
-          className="w-9 h-6 rounded border border-[#C7A45C] bg-[#192B49] flex items-center justify-center shrink-0"
-        >
-          <span className="w-5 h-3 border border-[#C7A45C]/60 rounded-[2px] block" />
+
+      <div className="relative z-10 flex items-end justify-between gap-2">
+        <div className="min-w-0">
+          <div className={`font-heading font-bold ${compact ? 'text-xs' : 'text-sm sm:text-base'} truncate ${theme.label}`}>
+            {cardName}
+          </div>
+          {feeLabel && <div className={`text-[11px] tabular-nums truncate ${theme.sub}`}>{feeLabel}</div>}
         </div>
-        <div className="text-right min-w-0">
-          <div className="font-heading font-bold text-sm text-[#FFFFFF] truncate">{cardName}</div>
-          <div className="text-[11px] text-slate-300 tabular-nums">{feeLabel}</div>
-        </div>
+        <span aria-hidden="true" className={`text-[9px] font-mono uppercase tracking-wider shrink-0 opacity-70 ${theme.sub}`}>
+          Studio
+        </span>
       </div>
     </div>
   )

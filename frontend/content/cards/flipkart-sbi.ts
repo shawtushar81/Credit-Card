@@ -1,0 +1,223 @@
+import type { CreditCard } from '@/types'
+
+const KFS_URL = 'https://www.sbicard.com/sbi-card-en/assets/docs/pdf/kfs/key-fact-statement.pdf'
+const BOOKLET_URL =
+  'https://www.sbicard.com/sbi-card-en/assets/docs/pdf/personal/cards/Flipkart-SBI-CreditCard-TandC-Booklet.pdf'
+const PP_URL =
+  'https://www.sbicard.com/sbi-card-en/assets/docs/pdf/personal/cards/Preferred-Partners-TandC.pdf'
+const CHECKED = '2027-01-01'
+
+export const flipkartSbiCard: CreditCard = {
+  id: 'flipkart-sbi',
+  slug: 'flipkart-sbi',
+  name: 'Flipkart SBI Credit Card',
+  bank: 'SBI Card',
+  categories: ['cashback', 'shopping'],
+  networks: ['Visa'],
+  cardImage: '/images/cards/flipkart-sbi.png',
+  cardImageAlt: 'Flipkart SBI Credit Card visual',
+  headlineBenefit: '7.5% Myntra • 5% Flipkart & Cleartrip • 4% Select Merchants • 1% Unlimited',
+  summary:
+    'Co-branded SBI Card offering 7.5% on Myntra, 5% on Flipkart (incl. Shopsy/Flipkart Travel), 5% on Cleartrip, and 4% on 4 select merchants — each capped at ₹4,000 per calendar quarter — plus unlimited 1% on other eligible spends. Minimum transaction ₹100; renewal waived at ₹3.5 Lakh annual spend.',
+  joiningFee: {
+    amountInr: 500,
+    gstPercent: 18,
+    gstTotalInr: 590,
+    sourceUrl: KFS_URL,
+    lastCheckedAt: CHECKED,
+  },
+  annualFee: {
+    amountInr: 500,
+    gstPercent: 18,
+    gstTotalInr: 590,
+    sourceUrl: KFS_URL,
+    lastCheckedAt: CHECKED,
+  },
+  waivers: [
+    {
+      appliesTo: 'renewal',
+      spendInr: 350000,
+      periodDays: 365,
+      periodNote: 'Preceding membership year',
+      note: 'Renewal fee waived off on annual spends of ₹3.5 Lakh (₹3,50,000) or more in the preceding year.',
+      sourceUrl: KFS_URL,
+      lastCheckedAt: CHECKED,
+    },
+  ],
+  cashbackRules: [
+    {
+      label: 'Myntra Spends',
+      ratePercent: 7.5,
+      channel: 'online',
+      merchants: 'Myntra MIDs',
+      minTxnInr: 100,
+      capType: 'fixedInr',
+      capValue: 4000,
+      capPeriod: 'year',
+      capNote: 'Max ₹4,000 per calendar quarter (separate category cap).',
+      calculatorBucket: 'online',
+      sourceUrl: BOOKLET_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Flipkart (incl. Shopsy & Flipkart Travel)',
+      ratePercent: 5,
+      channel: 'online',
+      merchants: 'Flipkart, Shopsy, Flipkart Travel MIDs',
+      minTxnInr: 100,
+      capType: 'fixedInr',
+      capValue: 4000,
+      capPeriod: 'year',
+      capNote: 'Max ₹4,000 per calendar quarter (separate category cap).',
+      calculatorBucket: 'online',
+      sourceUrl: BOOKLET_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Cleartrip Spends',
+      ratePercent: 5,
+      channel: 'online',
+      merchants: 'Cleartrip MIDs',
+      minTxnInr: 100,
+      capType: 'fixedInr',
+      capValue: 4000,
+      capPeriod: 'year',
+      capNote: 'Max ₹4,000 per calendar quarter (separate category cap).',
+      calculatorBucket: 'online',
+      sourceUrl: BOOKLET_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: '4 Select Merchants',
+      ratePercent: 4,
+      channel: 'partner',
+      merchants: '4 select partner merchants per SBI Card MID list',
+      minTxnInr: 100,
+      capType: 'fixedInr',
+      capValue: 4000,
+      capPeriod: 'year',
+      capNote: 'Max ₹4,000 per calendar quarter (separate category cap).',
+      calculatorBucket: 'partnerFood',
+      sourceUrl: BOOKLET_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'All Other Eligible Spends',
+      ratePercent: 1,
+      channel: 'any',
+      minTxnInr: 100,
+      capType: 'none',
+      capPeriod: 'statement',
+      capNote: 'Unlimited 1% cashback; rounded down per transaction (e.g. ₹149.95 → ₹149).',
+      isBaseRate: true,
+      calculatorBucket: 'offline',
+      sourceUrl: BOOKLET_URL,
+      lastCheckedAt: CHECKED,
+    },
+  ],
+  exclusions: [
+    { label: 'Fuel Spends', mccCodes: ['5172', '5541', '5542', '5983'], sourceUrl: BOOKLET_URL, lastCheckedAt: CHECKED },
+    { label: 'School & Educational Services', mccCodes: ['5111', '5192', '5942', '5943', '5947', '8211', '8220', '8241', '8244', '8249', '8299', '8351'], sourceUrl: BOOKLET_URL, lastCheckedAt: CHECKED },
+    { label: 'Wallet Loads / Gift or Prepaid Card Loads / Voucher Purchase', mccCodes: ['6540', '6541'], sourceUrl: BOOKLET_URL, lastCheckedAt: CHECKED },
+    { label: 'Rent / Property Management', mccCodes: ['6513', '7349'], sourceUrl: BOOKLET_URL, lastCheckedAt: CHECKED },
+    { label: 'Government Transactions', mccCodes: ['9399', '9311'], sourceUrl: BOOKLET_URL, lastCheckedAt: CHECKED },
+    { label: 'Jewelry', mccCodes: ['5051', '5094', '5944', '7631'], sourceUrl: BOOKLET_URL, lastCheckedAt: CHECKED },
+    { label: 'Gaming', mccCodes: ['5816', '7993', '7994'], sourceUrl: BOOKLET_URL, lastCheckedAt: CHECKED },
+    { label: 'Insurance', mccCodes: ['4225', '5962', '5963', '5964', '5965', '5966', '5968', '5969', '6300'], sourceUrl: BOOKLET_URL, lastCheckedAt: CHECKED },
+    { label: 'Flexipay, Merchant EMI, Standing Instructions, Cash Advance & Fees', sourceUrl: BOOKLET_URL, lastCheckedAt: CHECKED },
+  ],
+  charges: [
+    {
+      label: 'Foreign Currency Markup',
+      ratePercent: 3.5,
+      gstPercent: 18,
+      note: '3.5% + 18% GST on international transactions (SBI Card KFS p.8).',
+      sourceUrl: KFS_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Finance Charges (APR)',
+      ratePercent: 3.75,
+      gstPercent: 18,
+      note: '3.75% per month (45% p.a.) for unsecured SBI Cards (SBI Card KFS p.7).',
+      sourceUrl: KFS_URL,
+      lastCheckedAt: CHECKED,
+    },
+  ],
+  eligibility: null,
+  otherFacts: [
+    {
+      label: 'Welcome Benefit',
+      value: 'Flipkart e-Gift Voucher of ₹250 within 60 days of joining fee realization (T&C Booklet p.36).',
+      sourceUrl: BOOKLET_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Annual Fee Break-Even',
+      value: '₹11,800/year on Flipkart (5%) or ₹7,867/year on Myntra (7.5%) recovers the ₹590 annual fee.',
+      sourceUrl: BOOKLET_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Cashback Credit Timing',
+      value: 'Auto-credited on statement generation date plus 2 days (within 15 days after cycle per booklet p.37).',
+      sourceUrl: BOOKLET_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      label: 'Fuel Surcharge Waiver',
+      value: '1% fuel surcharge waiver on transactions up to ₹4,000; capped at ₹400 per statement cycle.',
+      sourceUrl: BOOKLET_URL,
+      lastCheckedAt: CHECKED,
+    },
+  ],
+  pros: [
+    'Separate ₹4,000/calendar quarter caps for Myntra (7.5%), Flipkart (5%), Cleartrip (5%), and 4 Select Merchants (4%).',
+    'Unlimited 1% cashback on all other eligible spends with no upper cap.',
+    '1% fuel surcharge waiver up to ₹400 per statement cycle.',
+  ],
+  cons: [
+    'High ₹3,50,000 annual spend needed to waive the ₹500 + GST (₹590) renewal fee.',
+    'Minimum transaction threshold of ₹100; cashback is rounded down per transaction.',
+    'Broad MCC exclusions including utilities, rent, wallet loads, insurance, education, jewelry, gaming, and EMI.',
+  ],
+  faqs: [
+    {
+      question: 'What is the cashback cap on the Flipkart SBI Credit Card?',
+      answer:
+        'Accelerated cashback is capped per calendar quarter (not monthly): ₹4,000/quarter on Myntra (7.5%), ₹4,000/quarter on Flipkart & Shopsy (5%), ₹4,000/quarter on Cleartrip (5%), and ₹4,000/quarter on 4 Select Merchants (4%). Base 1% cashback on other eligible spends is unlimited (Booklet pp.37, 39).',
+      sourceUrl: BOOKLET_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      question: 'How much do I need to spend to waive the Flipkart SBI Credit Card annual fee?',
+      answer:
+        'Per the SBI Card Key Fact Statement (p.2), you must spend ₹3,50,000 or more in the preceding membership year to waive the ₹500 + 18% GST (₹590) renewal fee. Even without the waiver, ₹11,800/year on Flipkart (5%) or ₹7,867/year on Myntra (7.5%) breaks even on the fee.',
+      sourceUrl: KFS_URL,
+      lastCheckedAt: CHECKED,
+    },
+    {
+      question: 'Is Flipkart SBI Credit Card better than CASHBACK SBI Card?',
+      answer:
+        'Pick Flipkart SBI if most spending goes to Myntra (7.5%), Flipkart/Shopsy (5%), or Cleartrip (5%) at the lower ₹590 fee. Pick CASHBACK SBI Card (₹1,179 fee, waived at ₹2 Lakh/yr) if you shop broadly across Amazon and other online sites where Flipkart SBI earns only 1%.',
+      sourceUrl: BOOKLET_URL,
+      lastCheckedAt: CHECKED,
+    },
+  ],
+  officialUrl: BOOKLET_URL,
+  officialMitcUrl: KFS_URL,
+  affiliateUrl: '',
+  officialSources: [
+    { label: 'SBI Card Key Fact Statement (SI02112026, p.2)', url: KFS_URL, effectiveDate: '2026-11-02', checkedAt: CHECKED },
+    { label: 'Flipkart SBI Credit Card T&C Booklet (pp.37–40)', url: BOOKLET_URL, checkedAt: CHECKED },
+    { label: 'Preferred Partners Cashback T&Cs (p.1)', url: PP_URL, checkedAt: CHECKED },
+  ],
+  lastVerifiedAt: CHECKED,
+  verificationStatus: 'VERIFIED',
+  status: 'published',
+  seo: {
+    title: 'Flipkart SBI Credit Card — Fees, ₹4,000 Quarterly Caps & Exclusions',
+    description:
+      'Verified Flipkart SBI Card fees (₹500 + 18% GST = ₹590), ₹3.5L waiver, 7.5% Myntra / 5% Flipkart / 5% Cleartrip quarterly caps, and official MCC exclusions.',
+  },
+}

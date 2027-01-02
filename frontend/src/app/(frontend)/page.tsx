@@ -2,322 +2,594 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
-import { CardProductTile } from '@/components/cards/CardProductTile'
-import { SmartCardFinder } from '@/components/cards/SmartCardFinder'
 import { CalculatorClient } from '@/components/calculator/CalculatorClient'
+import { CompareToggleInline } from '@/components/cards/CompareToggleInline'
+import { HomeComparePreview } from '@/components/comparison/HomeComparePreview'
+import { HeroCardStack } from '@/components/home/HeroCardStack'
+import { HeroRupeeReceipt } from '@/components/home/HeroRupeeReceipt'
+import { SpendingProfileSection } from '@/components/home/SpendingProfileSection'
 import { NeutralCardVisual } from '@/components/ui/NeutralCardVisual'
+import { getCardCapSummary, getCardWaiverSummary } from '@/lib/comparison'
 import {
   getActiveOffers,
   getPublishedCards,
   getPublishedGuides,
-  getVisibleCategories,
   toGuideSummary,
 } from '@/lib/content'
-import { formatDisplayDate } from '@/lib/format'
+import { formatDisplayDate, formatRoundedEffectiveFee } from '@/lib/format'
 import { buildPageMetadata } from '@/lib/seo'
+import type { CreditCard } from '@/types'
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Cashback Credit Card — Compare India's Credit Cards",
   description:
-    'Explore, compare, and understand verified Indian credit cards, joining and annual fees with 18% GST, monthly caps, and official exclusions.',
+    'Compare credit cards in India, understand cashback benefits, joining and annual fees with 18% GST, monthly caps, and official exclusions.',
   path: '/',
 })
 
+const RECENT_RULE_CHANGES = [
+  {
+    index: '01',
+    cardSlug: 'sbi-cashback',
+    cardName: 'CASHBACK SBI Card',
+    effective: 'w.e.f. 1 Apr 2026',
+    change:
+      'Online & offline POS caps revised to ₹2,000 per statement cycle each; gaming, tolls/FASTag & govt MCCs excluded.',
+  },
+  {
+    index: '02',
+    cardSlug: 'airtel-axis',
+    cardName: 'Airtel Axis Bank Credit Card',
+    effective: 'w.e.f. 12 Apr 2026',
+    change:
+      '25% Airtel capped at 2× base (1%) cashback and 10% utility at 1× base cashback in the same cycle (₹0 base = ₹0 bonus).',
+  },
+  {
+    index: '03',
+    cardSlug: 'swiggy-blck-hdfc',
+    cardName: 'Swiggy BLCK HDFC Bank Credit Card',
+    effective: '15 Oct 2026 T&Cs',
+    change:
+      'Joining fee waived on ₹75,000 spend in 90 days; no ₹2,00,000 renewal fee waiver applies to BLCK.',
+  },
+] as const
+
+function getHeadlineBenefit(card: CreditCard): string {
+  const top = [...card.cashbackRules].sort((a, b) => (b.ratePercent ?? 0) - (a.ratePercent ?? 0))[0]
+  if (!top) return 'See official T&Cs'
+  return `${top.ratePercent ?? 0}% ${top.label}`
+}
+
+function getKeyCatch(card: CreditCard): string {
+  const cap = getCardCapSummary(card).split(';')[0]?.trim()
+  if (cap && cap !== 'Not available') return cap
+  const waiver = getCardWaiverSummary(card)
+  if (waiver && waiver !== 'Not available') return waiver
+  return 'Check official exclusions & MITC'
+}
+
 export default function HomePage() {
   const cards = getPublishedCards()
-  const visibleCategories = getVisibleCategories(cards)
   const guides = getPublishedGuides().slice(0, 6).map(toGuideSummary)
   const offers = getActiveOffers()
+
+  const featuredCard = cards[0]
+  const secondaryCards = cards.slice(1, 4)
+  const indexCards = cards.slice(4)
+
+  const leadGuide = guides[0]
+  const indexGuides = guides.slice(1)
 
   return (
     <>
       <Navbar currentPath="/" />
 
       <main id="main-content" className="flex-1 min-w-0">
-        {/* Hero */}
-        <section className="bg-[#FFFFFF] border-b border-[#E5E8ED] py-10 sm:py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7 space-y-5 min-w-0">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-md border border-[#E5E8ED] bg-[#FFFFFF] text-[#101D35]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#16865B]" aria-hidden="true" />
-                Indian Credit Card Discovery • Official Issuer Terms
-              </div>
-
-              <h1 className="font-heading font-extrabold text-[clamp(1.75rem,3.4vw,2.75rem)] text-[#101D35] leading-[1.15]">
-                Find the Right Credit Card. Make Every Spend Count.
-              </h1>
-
-              <p className="text-base text-[#687386] bg-[#FFFFFF] max-w-2xl leading-relaxed">
-                Explore and compare credit card fees, cashback rules, monthly caps, and exclusions using official issuing bank documents.
+        {/* EDITORIAL HERO */}
+        <section className="bg-[#F4F3EF] border-b border-[#D9DEE5] py-14 sm:py-20 lg:py-24">
+          <div className="swiss-container grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+            <div className="lg:col-span-7 space-y-6 min-w-0">
+              <p className="swiss-label text-[#2F4A3E] tracking-[0.14em]">
+                Smarter Cards. Better Rewards.
               </p>
 
-              <div className="flex flex-wrap gap-3 pt-1">
+              <div className="space-y-2">
+                <h1 className="swiss-display text-[clamp(2.5rem,5.4vw,4.75rem)] text-[#111827]">
+                  Not all cards are created equal.
+                </h1>
+                <p className="font-heading font-semibold text-[clamp(1.35rem,2.4vw,2rem)] leading-[1.2] tracking-[-0.025em] text-[#4B5563]">
+                  Find the one that works for you.
+                </p>
+              </div>
+
+              <p className="text-[16px] sm:text-[17px] text-[#4B5563] max-w-xl leading-relaxed">
+                Discover credit cards that match your spending habits, preferences and lifestyle — with every fee, 18% GST total, cap, and exclusion verified against official bank documents.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   href="/cards"
-                  className="inline-flex items-center justify-center rounded-md font-semibold transition bg-[#101D35] hover:bg-[#192B49] text-[#FFFFFF] border border-[#101D35] px-5 py-3 text-sm"
+                  className="swiss-btn-primary px-7 py-3.5 text-sm rounded-none"
                 >
                   Explore Credit Cards
                 </Link>
                 <Link
-                  href="/compare"
-                  className="inline-flex items-center justify-center rounded-md font-semibold transition bg-[#FFFFFF] hover:bg-[#F5F6F8] text-[#101D35] border border-[#101D35] px-5 py-3 text-sm"
+                  href="/#card-finder"
+                  className="swiss-btn-secondary px-7 py-3.5 text-sm rounded-none"
                 >
-                  Compare Cards
+                  Find My Card
                 </Link>
               </div>
             </div>
 
             <div className="lg:col-span-5 min-w-0">
-              <div className="bg-[#F5F6F8] border border-[#E5E8ED] rounded-xl p-5 sm:p-6 space-y-4">
-                <NeutralCardVisual
-                  cardName="Official Source Standard"
-                  bankName="Neutral Card Preview"
-                  cardType="MITC & KFS Backed"
-                  feeLabel="Fees include 18% GST"
-                />
-                <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div className="bg-[#FFFFFF] border border-[#E5E8ED] rounded-lg p-3">
-                    <div className="text-[#687386] bg-[#FFFFFF]">Missing facts</div>
-                    <div className="font-bold text-[#172033] mt-0.5">Shown as Not available</div>
-                  </div>
-                  <div className="bg-[#FFFFFF] border border-[#E5E8ED] rounded-lg p-3">
-                    <div className="text-[#687386] bg-[#FFFFFF]">Verified catalog</div>
-                    <div className="font-bold text-[#16865B] bg-[#FFFFFF] mt-0.5 tabular-nums">
-                      {cards.length} Published Card{cards.length === 1 ? '' : 's'}
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <HeroCardStack cards={cards} />
             </div>
           </div>
         </section>
 
-        <SmartCardFinder cards={cards} />
+        {/* 01 — DISCOVER YOUR SPENDING PROFILE + LIVE SMART CARD FINDER */}
+        <SpendingProfileSection cards={cards} />
 
-        {/* Popular Credit Cards */}
-        <section className="bg-[#FFFFFF] border-b border-[#E5E8ED] py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-              <div>
-                <h2 className="font-heading font-bold text-2xl text-[#101D35]">Popular Credit Cards</h2>
-                <p className="text-sm text-[#687386] bg-[#FFFFFF] mt-1">
-                  Every listed card carries official bank source links and last-verified dates.
-                </p>
+        {/* 02 — THE CARD GALLERY */}
+        <section className="bg-[#FFFFFF] border-b border-[#D9DEE5] py-16 sm:py-24">
+          <div className="swiss-container space-y-12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-8 border-b border-[#111827]">
+              <div className="lg:col-span-8 space-y-3">
+                <div className="flex items-center gap-3">
+                  <span className="swiss-index text-[#2F4A3E]">02</span>
+                  <span className="swiss-label text-[#4B5563]">The Card Gallery</span>
+                </div>
+                <h2 className="swiss-display text-[clamp(2rem,4vw,3.5rem)] text-[#111827]">
+                  Explore the collection.
+                </h2>
               </div>
-              <Link href="/cards" className="text-sm font-semibold text-[#101D35] underline">
-                Browse all cards
-              </Link>
+              <div className="lg:col-span-4 lg:text-right">
+                <Link
+                  href="/cards"
+                  className="swiss-btn-secondary px-5 py-3 text-xs uppercase tracking-[0.08em] rounded-none"
+                >
+                  View All {cards.length} Cards →
+                </Link>
+              </div>
             </div>
 
-            {cards.length === 0 ? (
-              <div className="border border-[#E5E8ED] rounded-xl bg-[#FFFFFF] p-8 text-center space-y-2">
-                <p className="text-sm font-semibold text-[#172033]">No credit cards are published yet.</p>
-                <p className="text-xs text-[#687386] bg-[#FFFFFF] max-w-xl mx-auto">
-                  Verified cards will appear here once their fees, caps, and exclusions are checked against official issuer terms.
-                </p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {cards.map((card) => (
-                  <CardProductTile key={card.slug} card={card} />
+            {/* Asymmetric Featured Spotlight Card */}
+            {featuredCard && (
+              <article className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center border border-[#D9DEE5] bg-[#F4F3EF] p-6 sm:p-10">
+                <div className="lg:col-span-5">
+                  <Link href={`/cards/${featuredCard.slug}`} className="block">
+                    <NeutralCardVisual
+                      cardName={featuredCard.name}
+                      bankName={featuredCard.bank}
+                      cardType="Spotlight"
+                      feeLabel={formatRoundedEffectiveFee(featuredCard.annualFee)}
+                      imageUrl={featuredCard.cardImage}
+                      imageAlt={featuredCard.cardImageAlt}
+                    />
+                  </Link>
+                </div>
+
+                <div className="lg:col-span-7 space-y-5 min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D9DEE5] pb-3">
+                    <span className="font-mono text-xs uppercase tracking-[0.1em] text-[#4B5563]">
+                      01 · {featuredCard.bank}
+                    </span>
+                    <span className="font-mono text-xs text-[#2F4A3E]">
+                      Verified {formatDisplayDate(featuredCard.lastVerifiedAt)}
+                    </span>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h3 className="font-heading font-extrabold text-2xl sm:text-3xl tracking-[-0.03em] text-[#111827]">
+                      <Link href={`/cards/${featuredCard.slug}`} className="hover:underline underline-offset-4">
+                        {featuredCard.name}
+                      </Link>
+                    </h3>
+                    <p className="text-[14px] text-[#4B5563] leading-relaxed max-w-xl">
+                      {featuredCard.summary}
+                    </p>
+                  </div>
+
+                  <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-b border-[#D9DEE5] py-4 text-xs">
+                    <div>
+                      <dt className="swiss-label text-[#4B5563]">Annual Fee</dt>
+                      <dd className="font-mono font-semibold text-[#111827] mt-1 tabular-nums">
+                        {formatRoundedEffectiveFee(featuredCard.annualFee)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="swiss-label text-[#4B5563]">Key Benefit</dt>
+                      <dd className="font-semibold text-[#2F4A3E] mt-1">
+                        {getHeadlineBenefit(featuredCard)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="swiss-label text-[#4B5563]">Key Condition</dt>
+                      <dd className="font-medium text-[#9A3412] mt-1">
+                        {getKeyCatch(featuredCard)}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Link
+                      href={`/cards/${featuredCard.slug}`}
+                      className="swiss-btn-primary px-6 py-2.5 text-xs uppercase tracking-[0.06em] rounded-none"
+                    >
+                      View Details →
+                    </Link>
+                    <CompareToggleInline slug={featuredCard.slug} name={featuredCard.name} bank={featuredCard.bank} />
+                  </div>
+                </div>
+              </article>
+            )}
+
+            {/* 3-Column Editorial Supporting Showcase */}
+            {secondaryCards.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-0 border-t border-l border-[#D9DEE5]">
+                {secondaryCards.map((card, i) => (
+                  <article
+                    key={card.slug}
+                    className="border-r border-b border-[#D9DEE5] p-6 flex flex-col justify-between gap-6 bg-[#FFFFFF]"
+                  >
+                    <div className="space-y-5">
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.08em] text-[#4B5563]">
+                        <span>{String(i + 2).padStart(2, '0')} · {card.bank}</span>
+                        <span className="tabular-nums text-[#111827] font-semibold">
+                          {formatRoundedEffectiveFee(card.annualFee)}
+                        </span>
+                      </div>
+
+                      <Link href={`/cards/${card.slug}`} className="block">
+                        <NeutralCardVisual
+                          cardName={card.name}
+                          bankName={card.bank}
+                          cardType={card.categories[0] || 'Cashback'}
+                          feeLabel={formatRoundedEffectiveFee(card.joiningFee)}
+                          imageUrl={card.cardImage}
+                          imageAlt={card.cardImageAlt}
+                          compact
+                        />
+                      </Link>
+
+                      <div className="space-y-1.5">
+                        <h3 className="font-heading font-bold text-lg text-[#111827] tracking-[-0.02em] leading-snug">
+                          <Link href={`/cards/${card.slug}`} className="hover:underline underline-offset-4">
+                            {card.name}
+                          </Link>
+                        </h3>
+                        <p className="text-[13px] font-semibold text-[#2F4A3E]">
+                          {getHeadlineBenefit(card)}
+                        </p>
+                        <p className="text-[12px] text-[#4B5563] leading-relaxed">
+                          {getKeyCatch(card)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 pt-4 border-t border-[#D9DEE5]">
+                      <Link
+                        href={`/cards/${card.slug}`}
+                        className="swiss-btn-primary px-4 py-2.5 text-xs rounded-none flex-1"
+                      >
+                        View Details
+                      </Link>
+                      <CompareToggleInline slug={card.slug} name={card.name} bank={card.bank} className="px-3 py-2.5" />
+                    </div>
+                  </article>
                 ))}
+              </div>
+            )}
+
+            {/* Architectural Ledger Index for remaining published cards */}
+            {indexCards.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2 pb-2">
+                  <span className="swiss-label text-[#4B5563]">Complete Published Index</span>
+                  <span className="font-mono text-[11px] text-[#4B5563] tabular-nums">
+                    05 – {String(cards.length).padStart(2, '0')}
+                  </span>
+                </div>
+                <div className="border-t border-[#111827] divide-y divide-[#D9DEE5]">
+                  {indexCards.map((card, i) => (
+                    <div
+                      key={card.slug}
+                      className="py-4 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-center hover:bg-[#F4F3EF]/70 px-2 transition-colors"
+                    >
+                      <div className="md:col-span-4 flex items-baseline gap-3.5 min-w-0">
+                        <span className="swiss-index text-[#2F4A3E] shrink-0">
+                          {String(i + 5).padStart(2, '0')}
+                        </span>
+                        <div className="min-w-0">
+                          <Link
+                            href={`/cards/${card.slug}`}
+                            className="font-heading font-bold text-[15px] text-[#111827] hover:underline underline-offset-4 block truncate"
+                          >
+                            {card.name}
+                          </Link>
+                          <span className="text-[12px] text-[#4B5563]">{card.bank}</span>
+                        </div>
+                      </div>
+                      <div className="md:col-span-2 font-mono text-[12px] font-semibold text-[#111827] tabular-nums">
+                        {formatRoundedEffectiveFee(card.annualFee)}
+                      </div>
+                      <div className="md:col-span-3 text-[13px] font-medium text-[#2F4A3E]">
+                        {getHeadlineBenefit(card)}
+                      </div>
+                      <div className="md:col-span-3 flex items-center md:justify-end gap-3">
+                        <CompareToggleInline slug={card.slug} name={card.name} bank={card.bank} className="px-3 py-1.5" />
+                        <Link
+                          href={`/cards/${card.slug}`}
+                          className="text-xs font-semibold text-[#111827] underline underline-offset-4 whitespace-nowrap"
+                        >
+                          Details →
+                        </Link>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
         </section>
 
-        {/* Explore by Category */}
-        {visibleCategories.length > 0 && (
-          <section className="bg-[#F5F6F8] border-b border-[#E5E8ED] py-12">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6">
-              <h2 className="font-heading font-bold text-2xl text-[#101D35] mb-2">Explore by Category</h2>
-              <p className="text-sm text-[#172033] mb-6">
-                Browse credit cards grouped by primary spending category.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {visibleCategories.map((cat) => (
+        {/* 03 — THE COMPARISON LAB */}
+        <section className="bg-[#F4F3EF] border-b border-[#D9DEE5] py-16 sm:py-24">
+          <div className="swiss-container">
+            <HomeComparePreview cards={cards} />
+          </div>
+        </section>
+
+        {/* 04 — THE CASHBACK LAB */}
+        <section className="bg-[#FFFFFF] border-b border-[#D9DEE5] py-16 sm:py-24">
+          <div className="swiss-container space-y-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-8 border-b border-[#111827]">
+              <div className="lg:col-span-8 space-y-3">
+                <div className="flex items-center gap-3">
+                  <span className="swiss-index text-[#2F4A3E]">04</span>
+                  <span className="swiss-label text-[#4B5563]">The Cashback Lab</span>
+                </div>
+                <h2 className="swiss-display text-[clamp(2rem,4vw,3.5rem)] text-[#111827]">
+                  Make every spend count.
+                </h2>
+              </div>
+              <div className="lg:col-span-4 lg:text-right">
+                <Link
+                  href="/calculator"
+                  className="swiss-btn-primary px-6 py-3 text-xs uppercase tracking-[0.08em] rounded-none"
+                >
+                  Open Full Calculator →
+                </Link>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <div className="lg:col-span-8 border border-[#D9DEE5] bg-[#FFFFFF] p-5 sm:p-7 min-w-0">
+                <CalculatorClient compact />
+              </div>
+              <div className="lg:col-span-4 min-w-0">
+                <HeroRupeeReceipt />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 05 — THE MONEY JOURNAL */}
+        {guides.length > 0 && (
+          <section className="bg-[#F4F3EF] border-b border-[#D9DEE5] py-16 sm:py-24">
+            <div className="swiss-container space-y-10">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-8 border-b border-[#111827]">
+                <div className="lg:col-span-8 space-y-3">
+                  <div className="flex items-center gap-3">
+                    <span className="swiss-index text-[#2F4A3E]">05</span>
+                    <span className="swiss-label text-[#4B5563]">The Money Journal</span>
+                  </div>
+                  <h2 className="swiss-display text-[clamp(2rem,4vw,3.5rem)] text-[#111827]">
+                    Know more. Spend smarter.
+                  </h2>
+                </div>
+                <div className="lg:col-span-4 lg:text-right">
                   <Link
-                    key={cat.slug}
-                    href={`/cards?category=${encodeURIComponent(cat.slug)}`}
-                    className="bg-[#FFFFFF] border border-[#E5E8ED] hover:border-[#101D35] rounded-lg p-5 transition block"
+                    href="/guides"
+                    className="swiss-btn-secondary px-5 py-3 text-xs uppercase tracking-[0.08em] rounded-none"
                   >
-                    <h3 className="font-heading font-bold text-base text-[#101D35]">{cat.name}</h3>
-                    <p className="text-xs text-[#687386] bg-[#FFFFFF] mt-1.5 leading-relaxed">
-                      {cat.description}
-                    </p>
+                    Browse All Guides →
                   </Link>
-                ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+                {/* Featured Lead Article */}
+                {leadGuide && (
+                  <article className="lg:col-span-6 bg-[#111827] text-[#F4F3EF] p-7 sm:p-10 flex flex-col justify-between gap-8 border-t border-[#D9BC80]">
+                    <div className="space-y-5">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="swiss-label text-[#D9BC80]">{leadGuide.category}</span>
+                        <span className="font-mono text-[11px] text-[#D1D5DB]">Lead Essay</span>
+                      </div>
+                      <h3 className="font-heading font-extrabold text-2xl sm:text-3xl leading-[1.12] tracking-[-0.03em] text-[#FFFFFF]">
+                        <Link href={`/guides/${leadGuide.slug}`} className="hover:underline underline-offset-4">
+                          {leadGuide.title}
+                        </Link>
+                      </h3>
+                      <p className="text-[14px] sm:text-[15px] text-[#D1D5DB] leading-relaxed">
+                        {leadGuide.description}
+                      </p>
+                    </div>
+                    <div className="pt-5 border-t border-[#374151] flex flex-wrap items-center justify-between gap-3 text-xs">
+                      <span className="font-mono text-[#D1D5DB]">
+                        {leadGuide.readingTimeMinutes} min read · {formatDisplayDate(leadGuide.lastVerifiedAt)}
+                      </span>
+                      <Link
+                        href={`/guides/${leadGuide.slug}`}
+                        className="font-semibold text-[#D9BC80] hover:text-[#FFFFFF] underline underline-offset-4"
+                      >
+                        Read Article →
+                      </Link>
+                    </div>
+                  </article>
+                )}
+
+                {/* Editorial Article Index */}
+                <div className="lg:col-span-6 border-t border-[#111827] divide-y divide-[#D9DEE5]">
+                  {indexGuides.map((guide, i) => (
+                    <article
+                      key={guide.slug}
+                      className="py-5 grid grid-cols-12 gap-4 items-start group"
+                    >
+                      <span className="col-span-2 sm:col-span-1 swiss-index text-[#2F4A3E] pt-1">
+                        {String(i + 2).padStart(2, '0')}
+                      </span>
+                      <div className="col-span-10 sm:col-span-11 space-y-1.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                          <span className="swiss-label text-[#2F4A3E]">{guide.category}</span>
+                          <span className="font-mono text-[#4B5563]">
+                            {guide.readingTimeMinutes} min · {formatDisplayDate(guide.lastVerifiedAt)}
+                          </span>
+                        </div>
+                        <h3 className="font-heading font-bold text-lg text-[#111827] leading-snug tracking-[-0.02em]">
+                          <Link href={`/guides/${guide.slug}`} className="group-hover:underline underline-offset-4">
+                            {guide.title}
+                          </Link>
+                        </h3>
+                        <p className="text-[13px] text-[#4B5563] leading-relaxed">
+                          {guide.description}
+                        </p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
               </div>
             </div>
           </section>
         )}
 
-        {/* Compare Banner */}
-        <section className="bg-[#FFFFFF] border-b border-[#E5E8ED] py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="border border-[#E5E8ED] rounded-xl bg-[#101D35] text-[#FFFFFF] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 gold-accent-rule">
-              <div className="space-y-2 max-w-2xl">
-                <h2 className="font-heading font-bold text-2xl text-[#FFFFFF]">Compare Credit Cards Side by Side</h2>
-                <p className="text-sm text-slate-200 leading-relaxed">
-                  Put up to 4 verified cards next to each other to inspect joining fees, 18% GST renewal totals, fee waiver milestones, cashback caps, and exclusions.
-                </p>
-              </div>
-              <Link
-                href="/compare"
-                className="inline-flex items-center justify-center rounded-md font-semibold transition shrink-0 bg-[#FFFFFF] text-[#101D35] border border-[#FFFFFF] hover:bg-slate-100 px-5 py-3 text-sm"
-              >
-                Open Comparison Tool →
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Cashback Calculator Preview */}
-        <section className="bg-[#F5F6F8] border-b border-[#E5E8ED] py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h2 className="font-heading font-bold text-2xl text-[#101D35]">Cashback Calculator</h2>
-                <p className="text-sm text-[#172033] mt-1">
-                  Estimate monthly cashback, cycle caps, annual fees with 18% GST, and net yearly benefit.
-                </p>
-              </div>
-              <Link href="/calculator" className="text-sm font-semibold text-[#101D35] underline">
-                Open full calculator
-              </Link>
-            </div>
-            <div className="bg-[#FFFFFF] border border-[#E5E8ED] rounded-xl p-5 sm:p-6">
-              <CalculatorClient compact />
-            </div>
-          </div>
-        </section>
-
-        {/* Latest Offers */}
-        <section className="bg-[#FFFFFF] border-b border-[#E5E8ED] py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-              <div>
-                <h2 className="font-heading font-bold text-2xl text-[#101D35]">Latest Verified Offers</h2>
-                <p className="text-sm text-[#687386] bg-[#FFFFFF] mt-1">
-                  Limited-time issuer offers with official terms. Expired offers are removed automatically.
-                </p>
-              </div>
-              <Link href="/offers" className="text-sm font-semibold text-[#101D35] underline">
-                View all offers
-              </Link>
-            </div>
-
-            {offers.length === 0 ? (
-              <div className="border border-[#E5E8ED] rounded-xl bg-[#F5F6F8] p-6 text-sm text-[#172033]">
-                No active time-limited offers are listed right now. Ongoing card rewards and caps are documented directly on each card page.
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {offers.slice(0, 3).map((offer) => (
-                  <article key={offer.id} className="border border-[#E5E8ED] rounded-xl p-5 bg-[#FFFFFF] space-y-2">
-                    <div className="text-xs font-semibold text-[#16865B] bg-[#FFFFFF]">{offer.bank}</div>
-                    <h3 className="font-heading font-bold text-base text-[#101D35]">{offer.title}</h3>
-                    <p className="text-xs text-[#687386] bg-[#FFFFFF]">{offer.summary}</p>
-                    <div className="text-[11px] text-[#687386] bg-[#FFFFFF] pt-2 border-t border-[#E5E8ED]">
-                      Valid until: <strong className="text-[#172033]">{formatDisplayDate(offer.expiresAt)}</strong>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* Educational Guides */}
-        <section className="bg-[#F5F6F8] border-b border-[#E5E8ED] py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-              <div>
-                <h2 className="font-heading font-bold text-2xl text-[#101D35]">Educational Guides</h2>
-                <p className="text-sm text-[#172033] mt-1">
-                  Plain-English explainers on cashback caps, GST fee math, credit scores, and card exclusions.
-                </p>
-              </div>
-              <Link href="/guides" className="text-sm font-semibold text-[#101D35] underline">
-                Read all guides
-              </Link>
-            </div>
-
-            {guides.length === 0 ? (
-              <div className="bg-[#FFFFFF] border border-[#E5E8ED] rounded-xl p-6 text-sm text-[#687386]">
-                No educational guides are published yet. Draft guides stay unpublished until reviewed against official issuer documents.
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                {guides.map((guide) => (
-                  <article
-                    key={guide.slug}
-                    className="bg-[#FFFFFF] border border-[#E5E8ED] rounded-xl p-5 flex flex-col justify-between gap-4"
-                  >
-                    <div>
-                      <div className="text-xs font-semibold text-[#16865B] bg-[#FFFFFF]">{guide.category}</div>
-                      <h3 className="font-heading font-bold text-base text-[#101D35] mt-1.5">
-                        <Link href={`/guides/${guide.slug}`} className="hover:underline">
-                          {guide.title}
+        {/* Active Verified Offers OR Recent 2026–2027 Rule Changes (never shows empty box) */}
+        <section className="bg-[#FFFFFF] border-b border-[#D9DEE5] py-14 sm:py-16">
+          <div className="swiss-container space-y-8">
+            {offers.length > 0 ? (
+              <>
+                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D9DEE5] pb-4">
+                  <div>
+                    <h2 className="font-heading font-extrabold text-2xl text-[#111827]">
+                      Latest Verified Offers
+                    </h2>
+                    <p className="text-sm text-[#4B5563] mt-1">
+                      Published, non-expired offers backed by official issuer terms.
+                    </p>
+                  </div>
+                  <Link href="/offers" className="text-xs font-semibold uppercase tracking-[0.08em] text-[#111827] underline underline-offset-4">
+                    View all offers →
+                  </Link>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 border-t border-l border-[#D9DEE5]">
+                  {offers.slice(0, 3).map((offer) => (
+                    <article
+                      key={offer.id}
+                      className="border-r border-b border-[#D9DEE5] p-6 bg-[#FFFFFF] flex flex-col justify-between gap-4"
+                    >
+                      <div className="space-y-2">
+                        <div className="swiss-label text-[#2F4A3E]">{offer.bank}</div>
+                        <h3 className="font-heading font-bold text-base text-[#111827]">{offer.title}</h3>
+                        <p className="text-xs text-[#4B5563] leading-relaxed">{offer.summary}</p>
+                      </div>
+                      <div className="pt-3 border-t border-[#D9DEE5] flex items-center justify-between gap-2 text-xs">
+                        <span className="text-[#4B5563] font-mono">
+                          Until {formatDisplayDate(offer.expiresAt)}
+                        </span>
+                        <Link href="/offers" className="font-semibold text-[#111827] underline underline-offset-4">
+                          View →
                         </Link>
-                      </h3>
-                      <p className="text-xs text-[#687386] bg-[#FFFFFF] mt-2 leading-relaxed">{guide.description}</p>
-                    </div>
-                    <div className="text-xs flex items-center justify-between border-t border-[#E5E8ED] pt-3 bg-[#FFFFFF]">
-                      <span className="text-[#687386] bg-[#FFFFFF]">Checked: {formatDisplayDate(guide.lastVerifiedAt)}</span>
-                      <Link href={`/guides/${guide.slug}`} className="font-semibold text-[#101D35] underline">
-                        Read guide
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D9DEE5] pb-4">
+                  <div>
+                    <h2 className="font-heading font-extrabold text-2xl text-[#111827] tracking-[-0.025em]">
+                      Recent 2026–2027 Rule Changes
+                    </h2>
+                    <p className="text-sm text-[#4B5563] mt-1">
+                      Cap revisions and waiver updates sourced directly from official issuer notices.
+                    </p>
+                  </div>
+                  <Link href="/guides" className="text-xs font-semibold uppercase tracking-[0.08em] text-[#111827] underline underline-offset-4">
+                    Read breakdown guides →
+                  </Link>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 border-t border-l border-[#D9DEE5]">
+                  {RECENT_RULE_CHANGES.map((item) => (
+                    <article
+                      key={item.cardSlug}
+                      className="border-r border-b border-[#D9DEE5] p-6 bg-[#F4F3EF] flex flex-col justify-between gap-4"
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="swiss-index text-[#2F4A3E]">{item.index}</span>
+                          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.06em] px-2 py-0.5 bg-[#FFF6ED] text-[#9A3412] border border-[#F4D2B5]">
+                            {item.effective}
+                          </span>
+                        </div>
+                        <h3 className="font-heading font-bold text-base text-[#111827]">
+                          {item.cardName}
+                        </h3>
+                        <p className="text-[13px] text-[#4B5563] leading-relaxed">{item.change}</p>
+                      </div>
+                      <Link
+                        href={`/cards/${item.cardSlug}`}
+                        className="text-xs font-semibold text-[#111827] underline underline-offset-4 pt-3 border-t border-[#D9DEE5]"
+                      >
+                        See Updated Terms →
                       </Link>
-                    </div>
-                  </article>
-                ))}
-              </div>
+                    </article>
+                  ))}
+                </div>
+              </>
             )}
           </div>
         </section>
 
-        {/* Trust and Transparency */}
-        <section className="bg-[#FFFFFF] py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="border border-[#E5E8ED] rounded-xl bg-[#FFFFFF] p-6 sm:p-8 space-y-6">
-              <div className="max-w-2xl">
-                <h2 className="font-heading font-bold text-2xl text-[#101D35]">Trust and Transparency</h2>
-                <p className="text-sm text-[#687386] bg-[#FFFFFF] mt-1">
-                  How we verify card terms, disclose affiliate relationships, and protect visitor privacy.
+        {/* EDITORIAL INTEGRITY BAR */}
+        <section className="bg-[#F4F3EF] py-12">
+          <div className="swiss-container space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 border-t border-b border-[#D9DEE5] py-8">
+              <div className="space-y-1.5">
+                <h2 className="font-heading font-bold text-sm text-[#111827]">MITC-Linked Facts</h2>
+                <p className="text-[13px] text-[#4B5563] leading-relaxed">
+                  Every published fee, cap, and MCC exclusion cites an official issuer document with a last-checked date.
                 </p>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-[#687386] bg-[#FFFFFF] leading-relaxed">
-                <div>
-                  <h3 className="font-heading font-bold text-sm text-[#101D35] mb-1.5">
-                    1. Official Issuer Sources Only
-                  </h3>
-                  Every published fee, cap, and exclusion links to an official issuing bank MITC, Key Fact Statement, or T&amp;C document with a last-checked date. Missing details are shown as{' '}
-                  <strong className="text-[#172033]">Not available</strong>.
-                </div>
-                <div>
-                  <h3 className="font-heading font-bold text-sm text-[#101D35] mb-1.5">
-                    2. Transparent Affiliate Disclosure
-                  </h3>
-                  Partner application links are clearly marked and disclosed. Commissions never change which facts or limits we report.
-                </div>
-                <div>
-                  <h3 className="font-heading font-bold text-sm text-[#101D35] mb-1.5">
-                    3. No Sensitive PII Collected
-                  </h3>
-                  We never request card numbers, CVV, OTPs, banking passwords, PAN, or Aadhaar, and we never promise credit approval or limits.
-                </div>
+              <div className="space-y-1.5">
+                <h2 className="font-heading font-bold text-sm text-[#111827]">18% GST Math</h2>
+                <p className="text-[13px] text-[#4B5563] leading-relaxed">
+                  We include GST in effective annual fee totals and waiver thresholds so returns stay realistic.
+                </p>
               </div>
-              <div className="flex flex-wrap gap-4 pt-3 border-t border-[#E5E8ED] text-xs font-semibold">
-                <Link href="/about" className="text-[#101D35] underline">
-                  About Our Verification Standards
-                </Link>
-                <Link href="/affiliate-disclosure" className="text-[#101D35] underline">
-                  Affiliate Disclosure
-                </Link>
-                <Link href="/privacy-policy" className="text-[#101D35] underline">
-                  Privacy Policy
-                </Link>
+              <div className="space-y-1.5">
+                <h2 className="font-heading font-bold text-sm text-[#111827]">Zero PII Collected</h2>
+                <p className="text-[13px] text-[#4B5563] leading-relaxed">
+                  No accounts, forms, spam calls, or sensitive financial documents are ever requested here.
+                </p>
               </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs font-semibold uppercase tracking-[0.08em]">
+              <Link href="/editorial-method" className="text-[#111827] hover:underline underline-offset-4">
+                Editorial Policy
+              </Link>
+              <Link href="/affiliate-disclosure" className="text-[#111827] hover:underline underline-offset-4">
+                Affiliate Disclosure
+              </Link>
+              <Link href="/about" className="text-[#111827] hover:underline underline-offset-4">
+                About Us
+              </Link>
+              <Link href="/contact" className="text-[#111827] hover:underline underline-offset-4">
+                Contact Us
+              </Link>
             </div>
           </div>
         </section>

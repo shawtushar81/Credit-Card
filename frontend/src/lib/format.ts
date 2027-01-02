@@ -40,3 +40,16 @@ export function formatFeeSummary(fee: FeeSummaryInput | null | undefined, zeroLa
   }
   return `₹${fee.amountInr.toLocaleString('en-IN')}`
 }
+
+/**
+ * Compact rounded effective annual fee for scannable card tiles & sticky bars
+ * (e.g. ₹1,179/yr incl. GST instead of ₹1,178.82). Exact paise stay on /cards/[slug]/.
+ */
+export function formatRoundedEffectiveFee(fee: FeeSummaryInput | null | undefined, zeroLabel = '₹0 Lifetime Free'): string {
+  if (!fee || typeof fee.amountInr !== 'number') return 'Not available'
+  if (fee.amountInr === 0) return zeroLabel
+  if (typeof fee.gstTotalInr === 'number') {
+    return `₹${Math.round(fee.gstTotalInr).toLocaleString('en-IN')}/yr incl. GST`
+  }
+  return `₹${Math.round(fee.amountInr).toLocaleString('en-IN')}/yr`
+}

@@ -14,8 +14,8 @@ export const sbiCashbackCard: CreditCard = {
   bank: 'SBI Card',
   categories: ['cashback', 'shopping'],
   networks: ['Visa'],
-  cardImage: null,
-  cardImageAlt: null,
+  cardImage: '/images/cards/sbi-cashback.png',
+  cardImageAlt: 'CASHBACK SBI Card credit card visual',
   headlineBenefit: '5% Online Cashback • 1% Offline Cashback (Capped per Cycle)',
   summary:
     'Earns 5% cashback on eligible online spends and 1% on eligible offline POS spends, each capped at ₹2,000 per statement cycle (w.e.f. 1 April 2026). Cashback auto-credits within 2 working days of statement generation.',

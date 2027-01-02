@@ -1,336 +1,616 @@
 'use client'
 
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useCompareTray } from '@/components/comparison/CompareTrayProvider'
+import { ApplyButton } from '@/components/ui/ApplyButton'
+import { NeutralCardVisual } from '@/components/ui/NeutralCardVisual'
+import { CARD_CATEGORIES } from '@/data/site'
+import { trackEvent } from '@/lib/analytics'
+import { getCardAnnualFeeLabel, getCardJoiningFeeLabel } from '@/lib/comparison'
+import {
+  CARD_TYPE_OPTIONS,
+  FEE_PREFERENCE_OPTIONS,
+  INITIAL_FINDER_ANSWERS,
+  MONTHLY_SPEND_OPTIONS,
+  PRIORITY_OPTIONS,
+  recommendCards,
+  SPEND_CATEGORY_OPTIONS,
+  type CardTypePreference,
+  type FeePreference,
+  type FinderAnswers,
+  type MonthlySpendBand,
+  type PriorityGoal,
+  type SpendCategory,
+} from '@/lib/finder'
+import { formatDisplayDate } from '@/lib/format'
 import type { CreditCard } from '@/types'
-import { getCardAnnualFeeLabel } from '@/lib/comparison'
-import { computeIsLifetimeFree } from '@/lib/validation'
 
-interface FinderState {
-  category: string
-  benefit: string
-  monthlySpend: string
-  firstCard: string
-  feeComfort: string
+const TOTAL_STEPS = 5
+
+const QUICK_START_CHIPS: ReadonlyArray<{
+  label: string
+  hint: string
+  apply: (prev: FinderAnswers) => FinderAnswers
+}> = [
+  {
+    label: 'Online Shopping',
+    hint: 'Amazon, Flipkart & web spends',
+    apply: (prev) => ({
+      ...prev,
+      priorities: ['online-shopping'],
+      spendCategories: ['amazon-flipkart'],
+    }),
+  },
+  {
+    label: 'Swiggy / Groceries',
+    hint: 'Food delivery & quick commerce',
+    apply: (prev) => ({
+      ...prev,
+      priorities: ['dining'],
+      spendCategories: ['groceries', 'dining'],
+    }),
+  },
+  {
+    label: 'Utility Bills',
+    hint: 'Electricity, telecom & WiFi',
+    apply: (prev) => ({
+      ...prev,
+      priorities: ['max-cashback'],
+      spendCategories: ['utilities'],
+    }),
+  },
+  {
+    label: 'Lifetime Free',
+    hint: '₹0 joining & ₹0 annual fee',
+    apply: (prev) => ({
+      ...prev,
+      priorities: ['lifetime-free'],
+      feePreference: 'free',
+    }),
+  },
+  {
+    label: 'Maximum Cashback',
+    hint: 'Compare all verified cards',
+    apply: (prev) => ({
+      ...prev,
+      priorities: ['max-cashback'],
+    }),
+  },
+]
+
+function getPrimaryCategoryLabel(card: CreditCard): string {
+  const slug = card.categories[0]
+  if (!slug) return 'Everyday Cashback'
+  return CARD_CATEGORIES.find((c) => c.slug === slug)?.name.replace(' Cards', '') || slug
 }
 
-const INITIAL_STATE: FinderState = {
-  category: '',
-  benefit: '',
-  monthlySpend: '',
-  firstCard: '',
-  feeComfort: '',
+function toggleArray<T extends string>(list: T[], value: T): T[] {
+  return list.includes(value) ? list.filter((item) => item !== value) : [...list, value]
 }
 
-export function SmartCardFinder({ cards }: { cards: readonly CreditCard[] }) {
+export interface FinderSeed {
+  priorities: PriorityGoal[]
+  spendCategories: SpendCategory[]
+  nonce: number
+}
+
+/**
+ * Interactive 5-Step Smart Card Finder with Step 1 live immediately on the homepage
+ * as large tappable chips — zero extra "Start" click required.
+ */
+export function SmartCardFinder({
+  cards,
+  externalSeed = null,
+}: {
+  cards: readonly CreditCard[]
+  externalSeed?: FinderSeed | null
+}) {
+  const tray = useCompareTray()
   const [step, setStep] = useState(0)
-  const [answers, setAnswers] = useState<FinderState>(INITIAL_STATE)
+  const [answers, setAnswers] = useState<FinderAnswers>(INITIAL_FINDER_ANSWERS)
   const [showResults, setShowResults] = useState(false)
+  const [showAll, setShowAll] = useState(false)
+  const [hasInteracted, setHasInteracted] = useState(false)
 
-  const questions = [
-    {
-      key: 'category' as const,
-      title: '1. Which category do you spend most on?',
-      options: [
-        { value: 'shopping', label: 'Online shopping' },
-        { value: 'dining', label: 'Food delivery & dining' },
-        { value: 'cashback', label: 'Everyday bills & mixed spends' },
-        { value: 'lifetime-free', label: 'Low-commitment everyday use' },
-      ],
-    },
-    {
-      key: 'benefit' as const,
-      title: '2. What benefits do you prefer?',
-      options: [
-        { value: 'direct-cashback', label: 'Direct statement cashback' },
-        { value: 'partner-value', label: 'Partner ecosystem rewards (Amazon / Swiggy / Airtel)' },
-        { value: 'zero-fee', label: 'Zero annual fee simplicity' },
-      ],
-    },
-    {
-      key: 'monthlySpend' as const,
-      title: '3. What is your approximate monthly spending?',
-      options: [
-        { value: 'low', label: 'Under ₹10,000 / month' },
-        { value: 'medium', label: '₹10,000 – ₹25,000 / month' },
-        { value: 'high', label: 'Over ₹25,000 / month' },
-      ],
-    },
-    {
-      key: 'firstCard' as const,
-      title: '4. Is this your first credit card?',
-      options: [
-        { value: 'yes', label: 'Yes, my first card' },
-        { value: 'no', label: 'No, I already hold a card' },
-      ],
-    },
-    {
-      key: 'feeComfort' as const,
-      title: '5. What annual fee are you comfortable with?',
-      options: [
-        { value: 'free', label: '₹0 (Lifetime Free only)' },
-        { value: 'under-600', label: 'Up to ₹600 + GST' },
-        { value: 'any', label: 'Up to ₹1,200 + GST if rewards beat fee' },
-      ],
-    },
-  ]
-
-  const matches = useMemo(() => {
-    const scored = cards.map((card) => {
-      const reasons: string[] = []
-      let score = 0
-      const isLtf = computeIsLifetimeFree(card.joiningFee, card.annualFee)
-      const annualFee = card.annualFee.amountInr
-
-      if (answers.category) {
-        if (card.categories.includes(answers.category as never)) {
-          score += 3
-          reasons.push(`Matches your "${answers.category}" spend category`)
-        }
+  useEffect(() => {
+    if (!externalSeed) return
+    setAnswers((prev) => ({
+      ...prev,
+      priorities: externalSeed.priorities,
+      spendCategories: externalSeed.spendCategories,
+    }))
+    setShowResults(false)
+    setShowAll(false)
+    if (externalSeed.priorities.length > 0 || externalSeed.spendCategories.length > 0) {
+      if (!hasInteracted) {
+        setHasInteracted(true)
+        trackEvent('finder_started', { cta_location: 'homepage_spending_profile' })
       }
+      setStep(2)
+    } else {
+      setStep(0)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalSeed?.nonce])
 
-      if (answers.benefit === 'direct-cashback' && card.slug === 'sbi-cashback') {
-        score += 3
-        reasons.push('Auto-credits cashback directly to card statement')
-      } else if (
-        answers.benefit === 'partner-value' &&
-        (card.slug === 'swiggy-blck-hdfc' || card.slug === 'airtel-axis' || card.slug === 'amazon-pay-icici')
-      ) {
-        score += 3
-        reasons.push('Focused on high partner-brand cashback rates')
-      } else if (answers.benefit === 'zero-fee' && isLtf) {
-        score += 3
-        reasons.push('₹0 joining and ₹0 annual fee (lifetime free)')
-      }
+  const recommendations = useMemo(() => recommendCards(cards, answers), [cards, answers])
+  const visibleRecommendations = showAll ? recommendations : recommendations.slice(0, 3)
 
-      if (answers.monthlySpend === 'low' && (isLtf || (annualFee !== null && annualFee <= 500))) {
-        score += 2
-        reasons.push('Low or zero fixed annual fee suits under ₹10,000/mo spend')
-      } else if (answers.monthlySpend === 'high' && card.waivers.some((w) => w.appliesTo === 'renewal')) {
-        score += 2
-        reasons.push('Annual spend over ₹25,000/mo can exceed the renewal waiver milestone')
-      } else if (answers.monthlySpend === 'medium') {
-        score += 1
-        reasons.push('Balance of fee and eligible cashback rates for mid-range monthly spend')
-      }
+  const handleQuickStart = (chip: (typeof QUICK_START_CHIPS)[number]) => {
+    if (!hasInteracted) {
+      setHasInteracted(true)
+      trackEvent('finder_started', { cta_location: 'homepage_finder_chip' })
+    }
+    setAnswers((prev) => chip.apply(prev))
+    trackEvent('finder_question_answered', { step_number: 1, skipped: false })
+    setStep(1)
+  }
 
-      if (answers.firstCard === 'yes' && (card.categories.includes('beginner') || isLtf)) {
-        score += 2
-        reasons.push('Listed as a beginner-friendly or lifetime free option')
-      }
-
-      if (answers.feeComfort === 'free') {
-        if (!isLtf) return { card, score: -1, reasons: [] }
-        score += 2
-        reasons.push('Fits your ₹0 lifetime free preference')
-      } else if (answers.feeComfort === 'under-600') {
-        if (annualFee === null || annualFee > 600) return { card, score: -1, reasons: [] }
-        score += 2
-        reasons.push(`Annual fee (${getCardAnnualFeeLabel(card)}) is within your limit`)
-      } else if (answers.feeComfort === 'any' && annualFee !== null) {
-        score += 1
-      }
-
-      return { card, score, reasons }
-    })
-
-    const hasAnyAnswer = Object.values(answers).some(Boolean)
-    return scored
-      .filter((item) => item.score >= (hasAnyAnswer ? 1 : 0))
-      .sort((a, b) => b.score - a.score)
-  }, [cards, answers])
-
-  const currentQ = questions[step]
-
-  const selectOption = (value: string) => {
-    setAnswers((prev) => ({ ...prev, [currentQ.key]: value }))
-    if (step < questions.length - 1) {
+  const goNext = (skipped = false) => {
+    if (!hasInteracted) {
+      setHasInteracted(true)
+      trackEvent('finder_started', { cta_location: 'homepage_finder' })
+    }
+    trackEvent('finder_question_answered', { step_number: step + 1, skipped })
+    if (step < TOTAL_STEPS - 1) {
       setStep((s) => s + 1)
     } else {
+      setShowAll(false)
       setShowResults(true)
+      trackEvent('finder_completed', { result_count: recommendations.length })
+      trackEvent('finder_recommendation_viewed', { result_count: recommendations.length })
     }
   }
 
   const skipStep = () => {
-    setAnswers((prev) => ({ ...prev, [currentQ.key]: '' }))
-    if (step < questions.length - 1) {
-      setStep((s) => s + 1)
-    } else {
-      setShowResults(true)
-    }
+    if (step === 0) setAnswers((p) => ({ ...p, priorities: [] }))
+    else if (step === 1) setAnswers((p) => ({ ...p, spendCategories: [] }))
+    else if (step === 2) setAnswers((p) => ({ ...p, monthlySpend: '' }))
+    else if (step === 3) setAnswers((p) => ({ ...p, feePreference: '' }))
+    else if (step === 4) setAnswers((p) => ({ ...p, cardType: '' }))
+    goNext(true)
   }
 
-  const reset = () => {
-    setAnswers(INITIAL_STATE)
+  const restart = () => {
+    setAnswers(INITIAL_FINDER_ANSWERS)
     setStep(0)
     setShowResults(false)
+    setShowAll(false)
+    setHasInteracted(false)
   }
 
   return (
-    <section id="card-finder" className="bg-[#F5F6F8] border-b border-[#E5E8ED] py-12">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="font-heading font-bold text-2xl text-[#101D35]">Smart Card Finder</h2>
-            <p className="text-sm text-[#172033] mt-1">
-              Answer up to 5 optional questions to narrow down verified cards. Runs 100% in your browser — nothing is stored.
-            </p>
-          </div>
-          {(showResults || step > 0) && (
-            <button
-              type="button"
-              onClick={reset}
-              className="text-xs font-semibold text-[#101D35] underline cursor-pointer"
-            >
-              Start over
-            </button>
-          )}
-        </div>
-
-        <div className="bg-[#FFFFFF] border border-[#E5E8ED] rounded-xl p-5 sm:p-7 space-y-5">
+    <section id="card-finder" className="bg-[#F4F3EF] border-b border-[#D9DEE5] py-12 sm:py-16 scroll-mt-20">
+      <div className="swiss-container">
+        <div className="bg-[#FFFFFF] border border-[#D9DEE5] p-6 sm:p-8 lg:p-10">
           {!showResults ? (
-            <>
-              <div className="flex items-center justify-between text-xs text-[#687386] bg-[#FFFFFF]">
-                <span>Question {step + 1} of {questions.length}</span>
-                <div className="flex gap-1" aria-hidden="true">
-                  {questions.map((_, i) => (
-                    <span
-                      key={i}
-                      className={`h-1.5 w-6 rounded-full ${i <= step ? 'bg-[#101D35]' : 'bg-[#E5E8ED]'}`}
-                    />
-                  ))}
+            <div className="space-y-6">
+              {/* Header + Live Progress Bar */}
+              <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#111827] pb-4">
+                <div className="space-y-1.5">
+                  <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#2F4A3E]">
+                    Step {step + 1} of {TOTAL_STEPS} · Instant Private Matching
+                  </div>
+                  <h2 className="font-heading font-extrabold text-xl sm:text-2xl text-[#111827] tracking-[-0.025em]">
+                    {step === 0 && 'Where do you want the most cashback?'}
+                    {step === 1 && 'Where do you spend the most?'}
+                    {step === 2 && 'Approximate monthly spending'}
+                    {step === 3 && 'What annual fee are you comfortable with?'}
+                    {step === 4 && 'Which type of card do you prefer?'}
+                  </h2>
                 </div>
+                {step > 0 && (
+                  <button
+                    type="button"
+                    onClick={restart}
+                    className="text-xs font-semibold text-[#111827] underline underline-offset-4 cursor-pointer"
+                  >
+                    Start Over
+                  </button>
+                )}
               </div>
 
-              <h3 className="font-heading font-bold text-lg text-[#101D35]">{currentQ.title}</h3>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {currentQ.options.map((opt) => {
-                  const selected = answers[currentQ.key] === opt.value
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => selectOption(opt.value)}
-                      className={`text-left px-4 py-3 rounded-lg border text-sm font-medium transition cursor-pointer ${
-                        selected
-                          ? 'border-[#101D35] bg-[#101D35] text-[#FFFFFF]'
-                          : 'border-[#E5E8ED] bg-[#FFFFFF] text-[#172033] hover:border-[#101D35]'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  )
-                })}
+              <div
+                className="h-1 w-full bg-[#EAE8E1] overflow-hidden"
+                role="progressbar"
+                aria-valuenow={step + 1}
+                aria-valuemin={1}
+                aria-valuemax={TOTAL_STEPS}
+                aria-label="Finder progress"
+              >
+                <div
+                  className="h-full bg-[#111827] transition-all duration-300"
+                  style={{ width: `${((step + 1) / TOTAL_STEPS) * 100}%` }}
+                />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E5E8ED] text-xs">
+              {/* Step 1 — LIVE immediately on homepage */}
+              {step === 0 && (
+                <div className="space-y-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-t border-l border-[#D9DEE5]">
+                    {QUICK_START_CHIPS.map((chip, idx) => (
+                      <button
+                        key={chip.label}
+                        type="button"
+                        onClick={() => handleQuickStart(chip)}
+                        className="group min-h-[104px] p-5 border-r border-b border-[#D9DEE5] hover:bg-[#111827] bg-[#FFFFFF] text-left transition-colors cursor-pointer flex flex-col justify-between gap-4"
+                      >
+                        <span className="swiss-index text-[#7A602B] group-hover:text-[#D9BC80]">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <div className="space-y-1">
+                          <span className="block font-heading font-bold text-sm text-[#111827] group-hover:text-[#FFFFFF]">
+                            {chip.label} →
+                          </span>
+                          <span className="block text-[12px] text-[#4B5563] group-hover:text-[#D1D5DB] leading-snug">
+                            {chip.hint}
+                          </span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Multi-select option drawer for power users */}
+                  <details className="text-xs">
+                    <summary className="font-semibold text-[#111827] underline underline-offset-4 cursor-pointer">
+                      Or pick multiple priorities first
+                    </summary>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-[#D9DEE5] mt-3">
+                      {PRIORITY_OPTIONS.map((opt) => {
+                        const selected = answers.priorities.includes(opt.value)
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() =>
+                              setAnswers((prev) => ({
+                                ...prev,
+                                priorities: toggleArray<PriorityGoal>(prev.priorities, opt.value),
+                              }))
+                            }
+                            className={`px-4 py-3 border-r border-b border-[#D9DEE5] text-left text-xs font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                              selected
+                                ? 'bg-[#111827] text-[#FFFFFF]'
+                                : 'bg-[#FFFFFF] text-[#4B5563] hover:bg-[#F4F3EF] hover:text-[#111827]'
+                            }`}
+                          >
+                            <span>{opt.label}</span>
+                            {selected && <span aria-hidden="true" className="text-[#D9BC80]">✓</span>}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </details>
+                </div>
+              )}
+
+              {/* Step 2 — Spending Categories */}
+              {step === 1 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-[#D9DEE5]">
+                  {SPEND_CATEGORY_OPTIONS.map((opt) => {
+                    const selected = answers.spendCategories.includes(opt.value)
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() =>
+                          setAnswers((prev) => ({
+                            ...prev,
+                            spendCategories: toggleArray<SpendCategory>(prev.spendCategories, opt.value),
+                          }))
+                        }
+                        className={`min-h-[56px] px-4 py-3.5 border-r border-b border-[#D9DEE5] text-left text-sm font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-[#111827] text-[#FFFFFF]'
+                            : 'bg-[#FFFFFF] text-[#4B5563] hover:bg-[#F4F3EF] hover:text-[#111827]'
+                        }`}
+                      >
+                        <span>{opt.label}</span>
+                        {selected && <span aria-hidden="true" className="text-[#D9BC80]">✓</span>}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+
+              {/* Step 3 — Monthly Spend */}
+              {step === 2 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#D9DEE5]">
+                  {MONTHLY_SPEND_OPTIONS.map((opt) => {
+                    const selected = answers.monthlySpend === opt.value
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() =>
+                          setAnswers((prev) => ({
+                            ...prev,
+                            monthlySpend: (selected ? '' : opt.value) as MonthlySpendBand,
+                          }))
+                        }
+                        className={`min-h-[56px] px-4 py-3.5 border-r border-b border-[#D9DEE5] text-left text-sm font-medium tabular-nums flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-[#111827] text-[#FFFFFF]'
+                            : 'bg-[#FFFFFF] text-[#4B5563] hover:bg-[#F4F3EF] hover:text-[#111827]'
+                        }`}
+                      >
+                        <span>{opt.label}</span>
+                        {selected && <span aria-hidden="true" className="text-[#D9BC80]">✓</span>}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+
+              {/* Step 4 — Fee Comfort */}
+              {step === 3 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#D9DEE5]">
+                  {FEE_PREFERENCE_OPTIONS.map((opt) => {
+                    const selected = answers.feePreference === opt.value
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() =>
+                          setAnswers((prev) => ({
+                            ...prev,
+                            feePreference: (selected ? '' : opt.value) as FeePreference,
+                          }))
+                        }
+                        className={`min-h-[56px] px-4 py-3.5 border-r border-b border-[#D9DEE5] text-left text-sm font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-[#111827] text-[#FFFFFF]'
+                            : 'bg-[#FFFFFF] text-[#4B5563] hover:bg-[#F4F3EF] hover:text-[#111827]'
+                        }`}
+                      >
+                        <span>{opt.label}</span>
+                        {selected && <span aria-hidden="true" className="text-[#D9BC80]">✓</span>}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+
+              {/* Step 5 — Card Type */}
+              {step === 4 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#D9DEE5]">
+                  {CARD_TYPE_OPTIONS.map((opt) => {
+                    const selected = answers.cardType === opt.value
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() =>
+                          setAnswers((prev) => ({
+                            ...prev,
+                            cardType: (selected ? '' : opt.value) as CardTypePreference,
+                          }))
+                        }
+                        className={`min-h-[56px] px-4 py-3.5 border-r border-b border-[#D9DEE5] text-left text-sm font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-[#111827] text-[#FFFFFF]'
+                            : 'bg-[#FFFFFF] text-[#4B5563] hover:bg-[#F4F3EF] hover:text-[#111827]'
+                        }`}
+                      >
+                        <span>{opt.label}</span>
+                        {selected && <span aria-hidden="true" className="text-[#D9BC80]">✓</span>}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+
+              {/* Controls */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#D9DEE5]">
                 <button
                   type="button"
                   disabled={step === 0}
                   onClick={() => setStep((s) => Math.max(0, s - 1))}
-                  className="px-3 py-2 rounded-md border border-[#E5E8ED] text-[#172033] disabled:opacity-40 cursor-pointer"
+                  className="px-4 py-2.5 rounded-none border border-[#D9DEE5] hover:border-[#111827] text-xs font-semibold text-[#111827] disabled:opacity-40 cursor-pointer transition-colors"
                 >
                   ← Back
                 </button>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-4">
                   <button
                     type="button"
                     onClick={skipStep}
-                    className="px-3 py-2 rounded-md text-[#101D35] underline font-semibold cursor-pointer"
+                    className="px-2 py-2 text-xs font-semibold text-[#4B5563] hover:text-[#111827] underline underline-offset-4 cursor-pointer"
                   >
-                    Skip question
+                    Skip
                   </button>
                   <button
                     type="button"
-                    onClick={() => setShowResults(true)}
-                    className="px-4 py-2 rounded-md bg-[#101D35] text-[#FFFFFF] font-semibold cursor-pointer"
+                    onClick={() => goNext(false)}
+                    className="swiss-btn-primary px-6 py-2.5 text-xs uppercase tracking-[0.06em] rounded-none cursor-pointer"
                   >
-                    See matches
+                    {step === TOTAL_STEPS - 1 ? 'Show Recommendations →' : 'Continue →'}
                   </button>
                 </div>
               </div>
-            </>
+            </div>
           ) : (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-heading font-bold text-lg text-[#101D35]">
-                  {matches.length > 0 ? `${matches.length} Matching Card${matches.length === 1 ? '' : 's'}` : 'No exact matches found'}
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowResults(false)}
-                  className="text-xs font-semibold text-[#101D35] underline cursor-pointer"
-                >
-                  Edit answers
-                </button>
+            /* Results View */
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#111827] pb-4">
+                <div>
+                  <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#111827] tracking-[-0.025em]">
+                    Your Recommended Credit Cards
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#4B5563] mt-1">
+                    {recommendations.length > 0
+                      ? `Showing ${visibleRecommendations.length} of ${recommendations.length} verified match${recommendations.length === 1 ? '' : 'es'} ranked on your preferences — never commission.`
+                      : 'No verified cards matched all of your selected criteria.'}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-3 text-xs font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => setShowResults(false)}
+                    className="swiss-btn-secondary px-4 py-2 text-xs rounded-none cursor-pointer"
+                  >
+                    Modify Answers
+                  </button>
+                  <button
+                    type="button"
+                    onClick={restart}
+                    className="px-3 py-2 text-[#111827] underline underline-offset-4 cursor-pointer"
+                  >
+                    Start Over
+                  </button>
+                </div>
               </div>
 
-              {matches.length === 0 ? (
-                <div className="border border-[#E5E8ED] rounded-lg p-5 bg-[#F5F6F8] space-y-3 text-sm text-[#172033]">
-                  <p>No verified card matched all your selected constraints (especially the annual fee limit).</p>
-                  <p className="text-xs text-[#687386] bg-[#F5F6F8]">
-                    Try relaxing the annual fee filter, skipping a question, or browsing the full card directory.
+              {recommendations.length === 0 ? (
+                <div className="border border-[#D9DEE5] bg-[#F4F3EF] p-10 text-center space-y-4">
+                  <p className="text-sm font-semibold text-[#111827]">
+                    No verified cards matched your current preferences.
                   </p>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={reset}
-                      className="px-4 py-2 rounded-md bg-[#101D35] text-[#FFFFFF] text-xs font-semibold cursor-pointer"
-                    >
-                      Reset filters
-                    </button>
-                    <Link
-                      href="/cards"
-                      className="px-4 py-2 rounded-md border border-[#101D35] text-[#101D35] text-xs font-semibold bg-[#FFFFFF]"
-                    >
-                      Browse all cards
-                    </Link>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep(3)
+                      setShowResults(false)
+                    }}
+                    className="swiss-btn-primary px-5 py-2.5 text-xs uppercase tracking-[0.06em] rounded-none cursor-pointer"
+                  >
+                    Adjust Fee Preference
+                  </button>
                 </div>
               ) : (
-                <div className="space-y-3">
-                  {matches.map(({ card, reasons }) => (
-                    <div
-                      key={card.slug}
-                      className="border border-[#E5E8ED] rounded-lg p-4 bg-[#FFFFFF] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                    >
-                      <div className="space-y-1 min-w-0">
-                        <div className="text-xs text-[#687386] bg-[#FFFFFF]">
-                          {card.bank} • Annual fee: <strong className="text-[#172033]">{getCardAnnualFeeLabel(card)}</strong>
-                        </div>
-                        <div className="font-heading font-bold text-base text-[#101D35]">{card.name}</div>
-                        <div className="text-xs font-semibold text-[#16865B] bg-[#FFFFFF]">{card.headlineBenefit}</div>
-                        {reasons.length > 0 && (
-                          <ul className="list-disc pl-4 text-xs text-[#687386] bg-[#FFFFFF] pt-1 space-y-0.5">
-                            {reasons.slice(0, 3).map((r, idx) => (
-                              <li key={idx}>{r}</li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                      <div className="flex sm:flex-col gap-2 shrink-0">
-                        <Link
-                          href={`/cards/${card.slug}`}
-                          className="px-4 py-2 rounded-md bg-[#101D35] text-[#FFFFFF] text-xs font-semibold text-center"
+                <>
+                  <div className="grid grid-cols-1 lg:grid-cols-3 border-t border-l border-[#D9DEE5] items-stretch">
+                    {visibleRecommendations.map(({ card, matchReasons, limitations }, idx) => {
+                      const inCompare = tray.isInCompare(card.slug)
+                      return (
+                        <article
+                          key={card.slug}
+                          className="border-r border-b border-[#D9DEE5] p-6 bg-[#FFFFFF] flex flex-col justify-between gap-5"
                         >
-                          View Details
-                        </Link>
-                        <Link
-                          href={`/compare?cards=${encodeURIComponent(card.slug)}`}
-                          className="px-4 py-2 rounded-md border border-[#E5E8ED] text-[#101D35] text-xs font-semibold text-center hover:border-[#101D35]"
-                        >
-                          Compare
-                        </Link>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+                          <div className="space-y-4">
+                            <div className="flex items-center justify-between gap-2 text-xs border-b border-[#D9DEE5] pb-3">
+                              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A602B]">
+                                {String(idx + 1).padStart(2, '0')} · {getPrimaryCategoryLabel(card)}
+                              </span>
+                              <span className="font-mono text-[10px] text-[#4B5563] tabular-nums">
+                                {formatDisplayDate(card.lastVerifiedAt)}
+                              </span>
+                            </div>
 
-              <p className="text-[11px] text-[#687386] bg-[#FFFFFF] pt-2 border-t border-[#E5E8ED]">
-                Matches are filtered purely on published card features — never a guarantee of approval or credit limit.
-              </p>
+                            <NeutralCardVisual
+                              cardName={card.name}
+                              bankName={card.bank}
+                              cardType={getPrimaryCategoryLabel(card)}
+                              imageUrl={card.cardImage}
+                              imageAlt={card.cardImageAlt}
+                              compact
+                            />
+
+                            <div>
+                              <h3 className="font-heading font-bold text-lg text-[#111827] tracking-[-0.02em]">
+                                <Link href={`/cards/${card.slug}`} className="hover:underline underline-offset-4">
+                                  {card.name}
+                                </Link>
+                              </h3>
+                              <p className="text-xs font-semibold text-[#2F4A3E] mt-1">
+                                {card.headlineBenefit}
+                              </p>
+                            </div>
+
+                            <dl className="grid grid-cols-2 gap-3 text-xs border-t border-b border-[#D9DEE5] py-3 tabular-nums">
+                              <div>
+                                <dt className="swiss-label text-[#4B5563]">Joining Fee</dt>
+                                <dd className="font-mono font-bold text-[#111827] mt-1">{getCardJoiningFeeLabel(card)}</dd>
+                              </div>
+                              <div>
+                                <dt className="swiss-label text-[#4B5563]">Annual Fee</dt>
+                                <dd className="font-mono font-bold text-[#111827] mt-1">{getCardAnnualFeeLabel(card)}</dd>
+                              </div>
+                            </dl>
+
+                            <ul className="list-disc pl-4 space-y-1 text-xs text-[#4B5563]">
+                              {matchReasons.slice(0, 3).map((r, i) => (
+                                <li key={i}>{r}</li>
+                              ))}
+                            </ul>
+
+                            {limitations.length > 0 && (
+                              <div className="text-[11px] text-[#9A3412] bg-[#FFF6ED] border-l-2 border-[#9A3412] px-3 py-2">
+                                <strong>Catch:</strong> {limitations[0]}
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="space-y-2.5 pt-3 border-t border-[#D9DEE5]">
+                            <div className="grid grid-cols-2 gap-2">
+                              <Link
+                                href={`/cards/${card.slug}`}
+                                onClick={() =>
+                                  trackEvent('finder_card_selected', {
+                                    card_id: card.slug,
+                                    card_name: card.name,
+                                    bank_name: card.bank,
+                                    cta_location: 'finder_result',
+                                  })
+                                }
+                                className="swiss-btn-primary px-3 py-2.5 text-xs rounded-none text-center"
+                              >
+                                Full Math
+                              </Link>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  tray.toggleCompare(
+                                    { slug: card.slug, name: card.name, bank: card.bank },
+                                    'finder_result'
+                                  )
+                                }
+                                className={`inline-flex items-center justify-center px-3 py-2.5 border text-xs font-semibold rounded-none cursor-pointer transition-colors ${
+                                  inCompare
+                                    ? 'bg-[#2F4A3E] border-[#2F4A3E] text-[#FFFFFF]'
+                                    : 'bg-[#FFFFFF] border-[#D9DEE5] hover:border-[#111827] text-[#111827]'
+                                }`}
+                              >
+                                {inCompare ? '✓ Added' : '+ Compare'}
+                              </button>
+                            </div>
+                            <ApplyButton
+                              bankName={card.bank}
+                              cardId={card.slug}
+                              cardName={card.name}
+                              ctaLocation="finder_result"
+                              affiliateUrl={card.affiliateUrl}
+                              officialUrl={card.officialUrl}
+                              primaryLabel="Apply Now →"
+                              compact
+                              className="w-full"
+                            />
+                          </div>
+                        </article>
+                      )
+                    })}
+                  </div>
+
+                  {recommendations.length > 3 && (
+                    <div className="text-center pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowAll((v) => !v)}
+                        className="swiss-btn-secondary px-6 py-2.5 text-xs uppercase tracking-[0.06em] rounded-none cursor-pointer"
+                      >
+                        {showAll
+                          ? 'Show top 3 only'
+                          : `Explore ${recommendations.length - 3} more matching card${recommendations.length - 3 === 1 ? '' : 's'}`}
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
             </div>
           )}
         </div>

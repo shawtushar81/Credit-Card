@@ -13,8 +13,8 @@ export const airtelAxisCard: CreditCard = {
   bank: 'Axis Bank',
   categories: ['cashback', 'dining'],
   networks: ['Visa'],
-  cardImage: null,
-  cardImageAlt: null,
+  cardImage: '/images/cards/airtel-axis.png',
+  cardImageAlt: 'Airtel Axis Bank Credit Card visual',
   headlineBenefit: '25% Airtel • 10% Utilities (Base-Spend Linked Cap) • 1% Base',
   summary:
     'Offers 25% cashback on Airtel bills via Airtel Thanks and 10% on other utilities via Airtel Thanks, plus 1% uncapped base cashback. Effective 12 April 2026, Airtel 25% is capped at 2× your base (1%) cashback and 10% utility at 1× base cashback in the same cycle.',

@@ -19,7 +19,7 @@ export function loadGuideFiles(): Guide[] {
 
   const files = fs
     .readdirSync(GUIDES_DIR)
-    .filter((f) => /\.(md|mdx)$/i.test(f))
+    .filter((f) => /\.(md|mdx)$/i.test(f) && !f.startsWith('_'))
     .sort()
 
   return files.map((fileName) => {

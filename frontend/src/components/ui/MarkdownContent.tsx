@@ -11,11 +11,11 @@ function renderInline(text: string): React.ReactNode[] {
 
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**')) {
-      return <strong key={idx} className="font-semibold text-[#101D35]">{part.slice(2, -2)}</strong>
+      return <strong key={idx} className="font-semibold text-[#111827]">{part.slice(2, -2)}</strong>
     }
     if (part.startsWith('`') && part.endsWith('`')) {
       return (
-        <code key={idx} className="px-1 py-0.5 rounded bg-[#F5F6F8] border border-[#E5E8ED] text-[0.9em] text-[#101D35]">
+        <code key={idx} className="px-1 py-0.5 rounded bg-[#F4F3EF] border border-[#D9DEE5] text-[0.9em] text-[#111827]">
           {part.slice(1, -1)}
         </code>
       )
@@ -25,14 +25,14 @@ function renderInline(text: string): React.ReactNode[] {
       const [, label, href] = linkMatch
       if (href.startsWith('/')) {
         return (
-          <Link key={idx} href={href} className="underline text-[#101D35] font-medium">
+          <Link key={idx} href={href} className="underline text-[#111827] font-medium">
             {label}
           </Link>
         )
       }
       if (/^https:\/\//.test(href)) {
         return (
-          <a key={idx} href={href} target="_blank" rel="noopener noreferrer" className="underline text-[#101D35] font-medium">
+          <a key={idx} href={href} target="_blank" rel="noopener noreferrer" className="underline text-[#111827] font-medium">
             {label}
           </a>
         )
@@ -47,35 +47,35 @@ export function MarkdownContent({ markdown }: { markdown: string }) {
   const blocks = parseMarkdownBlocks(markdown)
 
   return (
-    <div className="space-y-5 text-sm sm:text-base text-[#172033] leading-relaxed">
+    <div className="space-y-5 text-sm sm:text-base text-[#4B5563] leading-relaxed">
       {blocks.map((block, idx) => {
         if (block.type === 'hr') {
-          return <hr key={idx} className="border-[#E5E8ED]" />
+          return <hr key={idx} className="border-[#D9DEE5]" />
         }
         if (block.type === 'heading') {
           if (block.level === 1) {
             return (
-              <h2 key={idx} id={block.id} className="font-heading font-extrabold text-2xl text-[#101D35] pt-2 scroll-mt-24">
+              <h2 key={idx} id={block.id} className="font-heading font-extrabold text-2xl text-[#111827] pt-2 scroll-mt-24">
                 {block.text}
               </h2>
             )
           }
           if (block.level === 2) {
             return (
-              <h2 key={idx} id={block.id} className="font-heading font-bold text-xl sm:text-2xl text-[#101D35] pt-3 scroll-mt-24">
+              <h2 key={idx} id={block.id} className="font-heading font-bold text-xl sm:text-2xl text-[#111827] pt-3 scroll-mt-24">
                 {block.text}
               </h2>
             )
           }
           return (
-            <h3 key={idx} id={block.id} className="font-heading font-bold text-lg text-[#101D35] pt-2 scroll-mt-24">
+            <h3 key={idx} id={block.id} className="font-heading font-bold text-lg text-[#111827] pt-2 scroll-mt-24">
               {block.text}
             </h3>
           )
         }
         if (block.type === 'blockquote') {
           return (
-            <blockquote key={idx} className="border-l-4 border-[#101D35] bg-[#F5F6F8] px-4 py-3 text-sm text-[#172033] rounded-r-md">
+            <blockquote key={idx} className="border-l-4 border-[#111827] bg-[#F4F3EF] px-4 py-3 text-sm text-[#4B5563] rounded-r-md">
               {renderInline(block.text)}
             </blockquote>
           )
@@ -100,22 +100,22 @@ export function MarkdownContent({ markdown }: { markdown: string }) {
         }
         if (block.type === 'table') {
           return (
-            <div key={idx} className="overflow-x-auto border border-[#E5E8ED] rounded-lg">
+            <div key={idx} className="overflow-x-auto border border-[#D9DEE5] rounded-lg">
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                <thead className="bg-[#F5F6F8] border-b border-[#E5E8ED]">
+                <thead className="bg-[#F4F3EF] border-b border-[#D9DEE5]">
                   <tr>
                     {block.headers.map((h, i) => (
-                      <th key={i} className="px-3 py-2.5 font-semibold text-[#101D35] whitespace-nowrap">
+                      <th key={i} className="px-3 py-2.5 font-semibold text-[#111827] whitespace-nowrap">
                         {renderInline(h)}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E8ED] bg-[#FFFFFF]">
+                <tbody className="divide-y divide-[#D9DEE5] bg-[#FFFFFF]">
                   {block.rows.map((row, ri) => (
                     <tr key={ri}>
                       {row.map((cell, ci) => (
-                        <td key={ci} className="px-3 py-2.5 align-top text-[#172033]">
+                        <td key={ci} className="px-3 py-2.5 align-top text-[#4B5563]">
                           {renderInline(cell)}
                         </td>
                       ))}

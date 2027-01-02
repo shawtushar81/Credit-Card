@@ -11,6 +11,7 @@ export type CardCategorySlug =
   | 'dining'
   | 'premium'
   | 'beginner'
+  | 'upi'
 
 export interface SourceRef {
   sourceUrl: string
@@ -137,6 +138,18 @@ export interface CreditCard {
 
 export type GuideStatus = 'draft' | 'published'
 
+export type GuidePillarSlug =
+  | 'credit-card-reviews'
+  | 'credit-card-comparisons'
+  | 'credit-card-benefits'
+  | 'credit-card-how-to'
+  | 'financial-education'
+
+export interface GuideFaqItem {
+  question: string
+  answer: string
+}
+
 export interface GuideSource {
   label: string
   url: string
@@ -147,15 +160,25 @@ export interface GuideFrontmatter {
   slug: string
   description: string
   category: string
+  pillar?: GuidePillarSlug
+  primaryKeyword?: string
+  secondaryKeywords?: string[]
+  searchIntent?: 'informational' | 'commercial' | 'navigational' | 'transactional'
+  quickAnswer?: string
   publishedAt: string
   updatedAt: string
   lastVerifiedAt: string
   author: string
   coverImage?: string
+  coverImageAlt?: string
+  featured?: boolean
+  popular?: boolean
+  tags?: string[]
   seoTitle?: string
   seoDescription?: string
   status: GuideStatus
   officialSources: GuideSource[]
+  faqs?: GuideFaqItem[]
   relatedCardSlugs?: string[]
   relatedGuideSlugs?: string[]
 }

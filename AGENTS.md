@@ -1,6 +1,6 @@
 # AGENTS.md
 
-**Project:** Cashback Credit Card (`cashbackcreditcard.store`) — Indian card discovery site.  
+**Project:** Cashback Credit Card (`cashbackcreditcard.in`) — Indian card discovery site.  
 **References:** `docs/card-verification.md` holds official card verification tables. `docs/growth-plan.md` is background, not verified fact. Where either conflicts with these rules, these rules win.  
 **Stack:** Frontend-only Next.js, React, TypeScript, Tailwind CSS, server-rendered / statically generated pages backed by local files under `content/`, minimal client JavaScript. Must run cleanly as a Node.js web app on Hostinger. Check current Next.js docs for supported Node versions.
 **Content:** Maintain cards in `content/cards/`, guides in `content/guides/` (Markdown), and offers in `content/offers/offers.ts`. No database, CMS, or backend authentication is used. Keep any optional public env vars in `.env` (gitignored) and never commit secrets.

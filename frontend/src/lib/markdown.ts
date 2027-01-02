@@ -1,4 +1,4 @@
-import type { GuideFrontmatter, GuideSource, GuideTocItem } from '@/types'
+import type { GuideFaqItem, GuideFrontmatter, GuidePillarSlug, GuideSource, GuideTocItem } from '@/types'
 
 export function slugifyHeading(text: string): string {
   return text
@@ -104,6 +104,36 @@ export function normalizeGuideFrontmatter(data: Record<string, unknown>, fallbac
     })
     .filter((s): s is GuideSource => Boolean(s && s.url))
 
+  const rawFaqs = Array.isArray(data.faqs) ? data.faqs : []
+  const faqs: GuideFaqItem[] = rawFaqs
+    .map((item) => {
+      if (!item || typeof item !== 'object') return null
+      const obj = item as Record<string, unknown>
+      const question = typeof obj.question === 'string' ? obj.question.trim() : ''
+      const answer = typeof obj.answer === 'string' ? obj.answer.trim() : ''
+      if (!question || !answer) return null
+      return { question, answer }
+    })
+    .filter((f): f is GuideFaqItem => Boolean(f))
+
+  const validPillars: readonly GuidePillarSlug[] = [
+    'credit-card-reviews',
+    'credit-card-comparisons',
+    'credit-card-benefits',
+    'credit-card-how-to',
+    'financial-education',
+  ]
+  const rawPillar = typeof data.pillar === 'string' ? data.pillar.trim() : ''
+  const pillar = validPillars.includes(rawPillar as GuidePillarSlug)
+    ? (rawPillar as GuidePillarSlug)
+    : undefined
+
+  const validIntents = ['informational', 'commercial', 'navigational', 'transactional'] as const
+  const rawIntent = typeof data.searchIntent === 'string' ? data.searchIntent.trim().toLowerCase() : ''
+  const searchIntent = (validIntents as readonly string[]).includes(rawIntent)
+    ? (rawIntent as GuideFrontmatter['searchIntent'])
+    : undefined
+
   const statusRaw = String(data.status || (data.draft === true || data.published === false ? 'draft' : 'draft'))
   const status = statusRaw === 'published' ? 'published' : 'draft'
   const slug = String(data.slug || fallbackSlug).replace(/^\/+guides\/+|\/+$/g, '')
@@ -113,15 +143,25 @@ export function normalizeGuideFrontmatter(data: Record<string, unknown>, fallbac
     slug,
     description: String(data.description || ''),
     category: String(data.category || 'Credit Card Basics'),
+    pillar,
+    primaryKeyword: typeof data.primaryKeyword === 'string' ? data.primaryKeyword.trim() || undefined : undefined,
+    secondaryKeywords: Array.isArray(data.secondaryKeywords) ? data.secondaryKeywords.map(String) : [],
+    searchIntent,
+    quickAnswer: typeof data.quickAnswer === 'string' ? data.quickAnswer.trim() || undefined : undefined,
     publishedAt: String(data.publishedAt || data.lastChecked || ''),
     updatedAt: String(data.updatedAt || data.lastChecked || ''),
     lastVerifiedAt: String(data.lastVerifiedAt || data.lastChecked || ''),
     author: String(data.author || 'Editorial Team'),
     coverImage: typeof data.coverImage === 'string' ? data.coverImage : undefined,
+    coverImageAlt: typeof data.coverImageAlt === 'string' ? data.coverImageAlt : undefined,
+    featured: data.featured === true,
+    popular: data.popular === true,
+    tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
     seoTitle: typeof data.seoTitle === 'string' ? data.seoTitle : undefined,
     seoDescription: typeof data.seoDescription === 'string' ? data.seoDescription : undefined,
     status,
     officialSources,
+    faqs,
     relatedCardSlugs: Array.isArray(data.relatedCardSlugs) ? data.relatedCardSlugs.map(String) : [],
     relatedGuideSlugs: Array.isArray(data.relatedGuideSlugs) ? data.relatedGuideSlugs.map(String) : [],
   }

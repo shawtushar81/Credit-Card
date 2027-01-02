@@ -1,10 +1,9 @@
 import { ALL_CARDS } from '@content/cards'
 import { loadGuideFiles } from '@content/guides'
 import { ALL_OFFERS } from '@content/offers/offers'
+import { resolveGuidePillarSlug } from '@/data/guidePillars'
 import { CARD_CATEGORIES, type CardCategory } from '@/data/site'
-import type { CreditCard } from '@/types'
-import type { Guide } from '@/types'
-import type { CardOffer } from '@/types'
+import type { CreditCard, Guide, GuidePillarSlug, CardOffer } from '@/types'
 import { validateCardCanPublish, validateGuideCanPublish } from '@/lib/validation'
 
 /**
@@ -71,9 +70,16 @@ export interface GuideSummary {
   title: string
   description: string
   category: string
+  pillar: GuidePillarSlug
+  publishedAt: string
   updatedAt: string
   lastVerifiedAt: string
   author: string
+  coverImage?: string
+  coverImageAlt?: string
+  featured?: boolean
+  popular?: boolean
+  tags?: string[]
   readingTimeMinutes: number
 }
 
@@ -83,11 +89,38 @@ export function toGuideSummary(guide: Guide): GuideSummary {
     title: guide.title,
     description: guide.description,
     category: guide.category,
+    pillar: resolveGuidePillarSlug(guide),
+    publishedAt: guide.publishedAt,
     updatedAt: guide.updatedAt,
     lastVerifiedAt: guide.lastVerifiedAt,
     author: guide.author,
+    coverImage: guide.coverImage,
+    coverImageAlt: guide.coverImageAlt,
+    featured: guide.featured,
+    popular: guide.popular,
+    tags: guide.tags,
     readingTimeMinutes: guide.readingTimeMinutes,
   }
+}
+
+export function getPublishedGuidesByPillar(pillar: GuidePillarSlug): Guide[] {
+  return getPublishedGuides().filter((g) => resolveGuidePillarSlug(g) === pillar)
+}
+
+export function getPublishedGuidesForCard(cardSlug: string, limit = 4): GuideSummary[] {
+  return getPublishedGuides()
+    .filter((g) => (g.relatedCardSlugs || []).includes(cardSlug))
+    .slice(0, limit)
+    .map(toGuideSummary)
+}
+
+export function getRelatedGuides(guide: Guide, limit = 3): GuideSummary[] {
+  const all = getPublishedGuides().filter((g) => g.slug !== guide.slug)
+  const explicitSlugs = new Set(guide.relatedGuideSlugs || [])
+  const explicit = all.filter((g) => explicitSlugs.has(g.slug))
+  const byCategory = all.filter((g) => !explicitSlugs.has(g.slug) && g.category === guide.category)
+  const others = all.filter((g) => !explicitSlugs.has(g.slug) && g.category !== guide.category)
+  return [...explicit, ...byCategory, ...others].slice(0, limit).map(toGuideSummary)
 }
 
 /**

@@ -8,6 +8,8 @@ import '@fontsource/manrope/600.css'
 import '@fontsource/manrope/700.css'
 import '@fontsource/manrope/800.css'
 import { JsonLd } from '@/components/ui/JsonLd'
+import { AnalyticsProvider } from '@/components/ui/AnalyticsProvider'
+import { CompareTrayProvider } from '@/components/comparison/CompareTrayProvider'
 import { SITE_INFO, getSiteUrl } from '@/data/site'
 import { buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/lib/seo'
 import './globals.css'
@@ -27,17 +29,18 @@ export const metadata: Metadata = {
 
 export default function FrontendLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="bg-[#FFFFFF] text-[#172033] antialiased min-h-screen flex flex-col">
+    <html lang="en" data-scroll-behavior="smooth">
+      <body className="bg-[#F4F3EF] text-[#111827] antialiased min-h-screen flex flex-col">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#101D35] focus:text-[#FFFFFF] focus:rounded"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#111827] focus:text-[#FFFFFF] focus:rounded-none"
         >
           Skip to main content
         </a>
         <JsonLd data={buildOrganizationJsonLd()} />
         <JsonLd data={buildWebSiteJsonLd()} />
-        {children}
+        <CompareTrayProvider>{children}</CompareTrayProvider>
+        <AnalyticsProvider />
       </body>
     </html>
   )

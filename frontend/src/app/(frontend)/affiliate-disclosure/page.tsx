@@ -2,16 +2,21 @@ import type { Metadata } from 'next'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
+import { JsonLd } from '@/components/ui/JsonLd'
+import { buildBreadcrumbJsonLd, buildPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Affiliate Disclosure — Cashback Credit Card',
   description:
     'How Cashback Credit Card discloses affiliate and referral links and separates commercial links from factual card reporting.',
-}
+  path: '/affiliate-disclosure',
+})
 
 export default function AffiliateDisclosurePage() {
+  const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Affiliate Disclosure' }]
   return (
     <>
+      <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
       <Navbar currentPath="/affiliate-disclosure" />
       <main id="main-content" className="flex-1 bg-[#FFFFFF] py-10">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
@@ -22,16 +27,16 @@ export default function AffiliateDisclosurePage() {
             ]}
           />
 
-          <header className="space-y-3 border-b border-[#E5E8ED] pb-6">
-            <h1 className="font-heading font-extrabold text-3xl text-[#101D35]">Affiliate Disclosure</h1>
-            <p className="text-sm text-[#687386] bg-[#FFFFFF] leading-relaxed">
-              Transparency on how outbound application links work on Cashback Credit Card (cashbackcreditcard.store).
+          <header className="space-y-3 border-b border-[#D9DEE5] pb-6">
+            <h1 className="font-heading font-extrabold text-3xl text-[#111827]">Affiliate Disclosure</h1>
+            <p className="text-sm text-[#4B5563] bg-[#FFFFFF] leading-relaxed">
+              Transparency on how outbound application links work on Cashback Credit Card (cashbackcreditcard.in).
             </p>
           </header>
 
-          <section className="space-y-4 text-sm text-[#172033] leading-relaxed">
+          <section className="space-y-4 text-sm text-[#4B5563] leading-relaxed">
             <div>
-              <h2 className="font-heading font-bold text-xl text-[#101D35] mb-1">
+              <h2 className="font-heading font-bold text-xl text-[#111827] mb-1">
                 Referral Commissions
               </h2>
               <p>
@@ -40,7 +45,7 @@ export default function AffiliateDisclosurePage() {
             </div>
 
             <div>
-              <h2 className="font-heading font-bold text-xl text-[#101D35] mb-1">
+              <h2 className="font-heading font-bold text-xl text-[#111827] mb-1">
                 How Application Links Are Labelled
               </h2>
               <p>
@@ -49,7 +54,7 @@ export default function AffiliateDisclosurePage() {
             </div>
 
             <div>
-              <h2 className="font-heading font-bold text-xl text-[#101D35] mb-1">
+              <h2 className="font-heading font-bold text-xl text-[#111827] mb-1">
                 Factual Standards Do Not Depend on Commissions
               </h2>
               <p>
@@ -58,8 +63,8 @@ export default function AffiliateDisclosurePage() {
             </div>
           </section>
 
-          <section className="border border-[#E5E8ED] rounded-xl bg-[#F5F6F8] p-5 space-y-2 text-xs text-[#172033]">
-            <h2 className="font-heading font-bold text-sm text-[#101D35]">Legal &amp; Compliance Note</h2>
+          <section className="border border-[#D9DEE5] rounded-xl bg-[#F4F3EF] p-5 space-y-2 text-xs text-[#4B5563]">
+            <h2 className="font-heading font-bold text-sm text-[#111827]">Legal &amp; Compliance Note</h2>
             <p>
               Owner/counsel to confirm whether any additional ASCI (Advertising Standards Council of India) influencer/affiliate disclosure wording or partner-specific disclaimers are required once affiliate network agreements are active.
             </p>
